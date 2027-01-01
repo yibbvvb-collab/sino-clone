@@ -1,0 +1,404 @@
+.brassNav,
+.atrium {
+  --grain:
+    repeating-linear-gradient(
+      2deg,
+      #fff7bc08 0 1px,
+      transparent 1px 3px,
+      #30190728 4px 5px
+    ),
+    linear-gradient(#705339, #45301f 45%, #2c2119 55%, #473522);
+}
+.brassNav {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: none;
+  height: clamp(58px, 9dvh, 78px);
+  border-top: 2px ridge #aa8653;
+  background: #443322;
+}
+.brassNav button,
+.brassNav button span {
+  font-size: clamp(9px, 2.5vw, 10px);
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+  min-width: 0;
+  padding: 2px 1px;
+  overflow: hidden;
+}
+.brassNav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: var(--grain);
+  border: 2px outset #75583d;
+  color: #f0deb9;
+  text-shadow: 0 1px 2px #29170d;
+  box-shadow: inset 0 0 7px #2a180b;
+}
+.brassNav button svg {
+  flex: 1;
+  min-height: 0;
+  margin: 1px auto 0;
+  width: 76%;
+  max-height: 39px;
+  filter: drop-shadow(1px 2px 1px #321b0b);
+}
+.brassNav button[aria-current] {
+  color: #55351a;
+  text-shadow: 0 1px #fff3cb;
+  background: linear-gradient(
+    120deg,
+    #ad8047,
+    #ffe5a0 44%,
+    #be9157 77%,
+    #dfb873
+  );
+  border-color: #f2d294;
+  box-shadow: inset 0 0 7px #805229;
+}
+.brassNav button[aria-current] svg {
+  filter: drop-shadow(0 1px 0 #fff3cb);
+}
+.atrium {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  display: block;
+  background: radial-gradient(
+    circle at 50% 42%,
+    #a3937e 0%,
+    #6e604f 45%,
+    #463b2e 100%
+  );
+  font-size: clamp(12px, 3.5vw, 16px);
+  color: #fff6e1;
+  text-shadow:
+    1px 1px 2px #27180f,
+    -1px -1px 1px #362619;
+}
+.room,
+.atrium:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.52;
+  z-index: -2;
+}
+.atrium:before {
+  content: "";
+  z-index: -1;
+  opacity: 1;
+  background:
+    linear-gradient(#392113cf, transparent 17%, transparent 86%, #52493855),
+    radial-gradient(
+      ellipse at 48% 54%,
+      #fff3d6ad 12%,
+      #faf2de66 56%,
+      transparent 82%
+    );
+}
+.figure {
+  position: absolute;
+  inset: 10% 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.figure > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(2px 8px 6px #3d281977);
+}
+.figure svg {
+  transform: translate(-6%, 1%);
+  mask-image: linear-gradient(#352318 85%, transparent);
+}
+.hud {
+  position: relative;
+  display: grid;
+  grid-template-columns: 25% 46% 25%;
+  gap: 1dvh 2%;
+  padding: 1dvh 2%;
+  align-items: stretch;
+  font-weight: bold;
+}
+.wealth {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  font: 13px Georgia;
+}
+.wealth span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #291d17db;
+  border: 1px inset #907252;
+  border-radius: 3px;
+}
+.wealth svg {
+  height: clamp(15px, 2.5dvh, 21px);
+  width: 20px;
+  fill: #b4853f;
+  stroke: #f8df9c;
+}
+.guild,
+.chains,
+.vitals b,
+.change {
+  border: 2px ridge #a48c69;
+  box-shadow:
+    inset 0 0 8px #382110,
+    0 2px 3px #51342388;
+}
+.guild,
+.vitals b {
+  display: grid;
+  place-items: center;
+  background: var(--grain);
+}
+.guild {
+  letter-spacing: 0.12em;
+}
+.chains {
+  height: 100%;
+  width: 100%;
+  background: #37261b;
+}
+.vitals {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 25% 36% 35%;
+  gap: 2%;
+  align-items: center;
+}
+.vitals b {
+  height: clamp(26px, 4dvh, 34px);
+  background: linear-gradient(#b59a77, #7f664e);
+}
+.vitals > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: bold 12px Georgia;
+}
+.vitals > div > div {
+  flex: 1;
+  position: relative;
+  height: 10px;
+  border: 1px solid #473223;
+  border-radius: 2px;
+  background: #534735;
+  transform: skew(-18deg);
+  box-shadow: 0 1px #dbc397;
+}
+.vitals span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#b7361d, #ee6033, #981f13);
+}
+.vitals > div:last-child span {
+  background: linear-gradient(#b6711c, #ffbd4e, #b66a1e);
+}
+.vitals small {
+  position: absolute;
+  right: 0;
+  top: 3px;
+  transform: skew(18deg);
+  font: bold 11px Georgia;
+  color: #fff8db;
+}
+.atrium button {
+  color: inherit;
+  text-shadow: inherit;
+}
+.atrium .change {
+  position: absolute;
+  top: 18%;
+  left: 3%;
+  background: var(--grain);
+  font-size: 11px;
+  padding: 4px 9px;
+  min-height: 33px;
+}
+.rail {
+  position: absolute;
+  right: 2.5%;
+  top: 15%;
+  bottom: 2.4%;
+  width: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  gap: 2.6dvh;
+  --size: min(16vw, 9dvh, 74px);
+}
+.rail button,
+.promos div button {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  border: none;
+  min-height: 0;
+  padding: 0;
+  font-weight: bold;
+}
+.rail button svg {
+  width: var(--size);
+  height: var(--size);
+  display: block;
+  filter: drop-shadow(1px 3px 2px #402d1e);
+  margin: auto;
+}
+.rail > button:not(.tome) {
+  margin-right: 6%;
+}
+.rail > button:first-child:before {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 5dvh;
+  bottom: 88%;
+  background: repeating-linear-gradient(#604531 0 3px, #c9a464 3px 5px);
+  z-index: -1;
+}
+.rail > button:not(.tome) svg,
+.rail > div svg {
+  background: radial-gradient(#e8d8b583, #5d5141a6);
+  border: 3px double #edd29e;
+  border-radius: 50%;
+}
+.rail > button:nth-child(2) svg {
+  padding: 5px;
+  background: radial-gradient(#fff7dd, #ae9572);
+}
+.rail em {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  background: radial-gradient(#a02d16, #67180f);
+  border: 1px solid #c29455;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  line-height: 22px;
+  font-style: normal;
+  font-size: 12px;
+  box-shadow: 0 0 6px #853e18;
+}
+.rail .tome {
+  margin-top: auto;
+  font-size: 1.24em;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-shadow:
+    0 2px 2px #24160e,
+    1px -1px 2px #24160e;
+}
+.rail button.tome svg {
+  width: calc(1.5 * var(--size));
+  height: calc(1.5 * var(--size));
+  margin-bottom: -0.6em;
+  filter: drop-shadow(0 0 9px #ffe59b) drop-shadow(0 3px 2px #46270e);
+}
+.rail > div {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.rail > div svg {
+  width: calc(0.77 * var(--size));
+  height: calc(0.77 * var(--size));
+  background: #564735a6;
+}
+.rail > div em {
+  top: -7px;
+  right: -6px;
+  width: 19px;
+  height: 19px;
+  line-height: 17px;
+}
+.promos {
+  position: absolute;
+  bottom: 1%;
+  left: 3%;
+  width: 41%;
+}
+.promos > button {
+  background: linear-gradient(110deg, #faeecb, #dac6a0, #f7e7bf);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 3px ridge #d6b879;
+  color: #59351d;
+  text-shadow: 0 1px #fff7d1;
+  box-shadow: 0 3px 5px #402b19;
+  font-weight: bold;
+  line-height: 1.25;
+  padding: 3px;
+}
+.promos small {
+  font-size: 10px;
+  color: #fff1cf;
+  background: #674224;
+  text-shadow: none;
+  padding: 1px 3px;
+}
+.promos svg {
+  width: 34%;
+  height: clamp(33px, 5.4dvh, 50px);
+  color: #805737;
+}
+.promos div {
+  display: flex;
+  justify-content: center;
+}
+.promos div button {
+  width: 20%;
+  height: 28px;
+}
+.promos div button:after {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #e2d3ae;
+  border-radius: 50%;
+  background: #513b29;
+}
+.promos div [aria-pressed="true"]:after {
+  background: #f2cb75;
+  border-color: #8a3921;
+}
+.pending {
+  justify-content: center;
+}
+.pending > div {
+  padding: 5dvh 0;
+  color: #563515;
+  border: 6px double #8c6528;
+  background: radial-gradient(#fff1cb, #c2a371);
+}
+.pending svg {
+  width: 54px;
+  margin: auto;
+}
+.pending h2 {
+  color: inherit;
+  text-shadow: none;
+}
+.vitals > div:nth-child(2) > div {
+  background: linear-gradient(#4a2117, #843521, #521d13);
+}
+.rail button.tome svg {
+  margin-bottom: -0.3em;
+}
