@@ -1,17 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  ChevronRight,
-  Castle,
-  Layers,
-  BookOpen,
-  Gem,
-  Scroll,
-  Backpack,
-  User,
-  FlaskRound,
-  Ghost,
-} from "lucide-react";
+import { Gem } from "lucide-react";
+import { BrassNav, Home, Pending } from "./Home";
 import { heroes, initial, weapons, nightmares, types } from "./data/gameData";
 import { auto, draw, totals, score } from "./battle";
 import { Art, Portrait } from "./art";
@@ -61,6 +51,7 @@ function App() {
   } = user;
   const h = heroes[hero],
     stats = totals(deck, hero);
+  const [gifts, claim] = useState(20);
   const [page, go] = useState(0),
     [slot, S] = useState(-1),
     [loot, L] = useState<string[]>([]),
@@ -177,35 +168,47 @@ function App() {
   );
   return (
     <main>
-      <div className="forest">
-        {Array.from({ length: 30 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 37) % 110) - 12 + "%",
-              height: 25 + ((i * 23) % 65) + "%",
-              opacity: 0.25 + (i % 4) * 0.18,
-            }}
-          />
-        ))}
-      </div>
-      <header className="flex items-center justify-between">
-        <b>Rank {user.rank}</b>
-        <div>
-          AP {user.ap}/100{bar(user.ap, 100, "#d4af6a")}
-        </div>
-        <span className="flex gap-2">
-          <Gem size={19} color="#d4af6a" />
-          {gems.toLocaleString()}
-        </span>
-      </header>
+      {page !== 0 && (
+        <>
+          <div className="forest">
+            {Array.from({ length: 30 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 37) % 110) - 12 + "%",
+                  height: 25 + ((i * 23) % 65) + "%",
+                  opacity: 0.25 + (i % 4) * 0.18,
+                }}
+              />
+            ))}
+          </div>
+          <header className="flex items-center justify-between">
+            <b>Rank {user.rank}</b>
+            <div>
+              AP {user.ap}/100{bar(user.ap, 100, "#d4af6a")}
+            </div>
+            <span className="flex gap-2">
+              <Gem size={19} color="#d4af6a" />
+              {gems.toLocaleString()}
+            </span>
+          </header>
+        </>
+      )}
       {page === 0 && (
-        <section className="home">
-          <button className="bottle" onClick={() => A(true)}>
-            <FlaskRound />
-            <Ghost className="tiny" />
-            掃除
-          </button>
+        <>
+          <Home
+            u={user}
+            portrait={portrait}
+            sweep={() => A(true)}
+            switchHero={() => set({ ...user, hero: 1 - hero })}
+            story={(m) => {
+              open(2);
+              choose(m);
+            }}
+            task={() => open(5)}
+            gifts={gifts}
+            claim={() => claim((n) => Math.max(0, n - 1))}
+          />
           {ask && (
             <aside className="justify-center">
               <h2>開始淨化？</h2>滑動斬擊人偶 · 20 秒
@@ -216,20 +219,9 @@ function App() {
               <button onClick={() => A(false)}>取消</button>
             </aside>
           )}
-          <small>✧　A S H E N　V O W　✧</small>
-          <h1>灰燼聖約</h1>
-          <div className="portrait">{portrait}</div>
-          <article>
-            <button onClick={() => set({ ...user, hero: 1 - hero })}>
-              {h.name} · {h.job}　切換角色 ›
-            </button>
-            <p>「{h.quote}」</p>
-          </article>
-          <button className="red" onClick={() => open(2)}>
-            展開物語 <ChevronRight />
-          </button>
-        </section>
+        </>
       )}
+      {page >= 7 && <Pending page={page} open={open} />}
       {page === 1 && (
         <section>
           <b>
@@ -374,21 +366,7 @@ function App() {
           <small>武器已收入背包，請至編組裝備</small>
         </section>
       )}
-      <nav className="grid grid-cols-7">
-        {[Castle, Layers, BookOpen, Gem, Backpack, Scroll, User].map(
-          (Icon, k) => (
-            <button
-              key={k}
-
-              className={page === k ? "active" : ""}
-              onClick={() => open(k)}
-            >
-              <Icon />
-              {["主頁", "編組", "物語", "轉蛋", "背包", "記錄", "個人"][k]}
-            </button>
-          ),
-        )}
-      </nav>
+      <BrassNav page={page} open={open} />
     </main>
   );
 }
