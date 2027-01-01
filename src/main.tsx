@@ -18,67 +18,19 @@ import {
   Shield,
   ChevronRight,
 } from "lucide-react";
-import { heroes, beasts, weapons } from "./data/gameData";
-import { start, act } from "./battle";
+import { ArrowUpRight, CircleDot, ChessPawn } from "lucide-react";
+import {
+  heroes,
+  initial,
+  weapons,
+  byId,
+  nightmares,
+  types,
+  elements,
+} from "./data/gameData";
 import { Art, Portrait } from "./art";
+import { act, start, auto, draw, buff, labels, totals, score } from "./battle";
 import "./style.css";
-
-const initial = Array.from({ length: 20 }, (_, i) => i % 12);
-const owned = weapons.map((_, i) => (i < 8 ? 2 : 1));
-function useSave<T>(key: string, value: T) {
-  const state = useState<T>(
-    () => JSON.parse(localStorage.getItem(key) ?? "null") ?? value,
-  );
-  useEffect(
-    () => localStorage.setItem(key, JSON.stringify(state[0])),
-    [state[0]],
-  );
-  return state;
-}
-function card(
-  i: number,
-  click: () => void,
-  detail = false,
-  disabled = false,
-  count?: number,
-) {
-  const w = weapons[i];
-  if (!w)
-    return (
-      <button className="card" onClick={click} disabled={disabled}>
-        ＋
-      </button>
-    );
-  const Icon = [
-    Sword,
-    Wand,
-    BookOpen,
-    Hammer,
-    BowArrow,
-    Music,
-    BookOpen,
-    Sword,
-    Wand,
-    BowArrow,
-    Music,
-    Hammer,
-  ][i];
-  return (
-    <button className={"card e" + (i % 3)} onClick={click} disabled={disabled}>
-      {detail && (
-        <small>
-          {w.type} · {w.effect}
-        </small>
-      )}
-      <Art path={"weapons/" + w.file}>
-        <Icon />
-      </Art>
-      {w.name}
-      {count !== undefined && " ×" + count}
-      {detail && <small>SP {w.cost}</small>}
-    </button>
-  );
-}
 function bar(n: number, max: number, color = "#cb3953") {
   return (
     <div className="bar">
@@ -86,58 +38,117 @@ function bar(n: number, max: number, color = "#cb3953") {
     </div>
   );
 }
+function card(
+  id: string,
+  click: () => void,
+  detail = false,
+  disabled = false,
+  count = "",
+) {
+  const w = byId[id];
+  if (!w)
+    return (
+      <button className="card" onClick={click} disabled={disabled}>
+        {disabled ? "—" : "＋"}
+      </button>
+    );
+  const Icon = {
+    sword: Sword,
+    hammer: Hammer,
+    spear: ArrowUpRight,
+    bow: BowArrow,
+    orb: CircleDot,
+    staff: Wand,
+    instrument: Music,
+    book: BookOpen,
+  }[w.type];
+  return (
+    <button className={"card " + w.element} disabled={disabled} onClick={click}>
+      <small>
+        {w.rarity} · {detail ? types[w.type] : elements[w.element]}
+      </small>
+      <Art path={w.imageUrl}>
+        <Icon />
+      </Art>
+      {w.name}
+      {detail && <small>SP {w.spCost}</small>}
+      {count && <em>{count}</em>}
+    </button>
+  );
+}
+function petIcon(i: number) {
+  const Icon = [Bird, Moon, Leaf][i];
+  return (
+    <Art path={nightmares[i].imageUrl}>
+      <Icon />
+    </Art>
+  );
+}
+const save = "ashen-v2";
 function App() {
+  const [user, set] = useState<typeof initial>(
+    () => JSON.parse(localStorage.getItem(save) ?? "null") ?? initial,
+  );
+  useEffect(() => localStorage.setItem(save, JSON.stringify(user)), [user]);
+  const {
+    hero,
+    gems,
+    deckWeaponIds: deck,
+    ownedWeaponIds: bag,
+    equippedNightmareIds: pets,
+  } = user;
+  const h = heroes[hero],
+    stats = totals(deck, hero);
   const [page, go] = useState(0),
-    [hero, H] = useSave("hero", 0),
-    [pet, P] = useSave("pet", 0),
-    [deck, D] = useSave("deck", initial),
-    [bag, B] = useSave("bag", owned),
-    [gems, G] = useSave("gems", 3000);
-  const [slot, S] = useState(-1),
-    [loot, L] = useState<number[]>([]);
-  const fresh = () => start(deck, hero, pet);
+    [slot, S] = useState(-1),
+    [loot, L] = useState<string[]>([]),
+    [confirm, C] = useState(false);
+  const fresh = () => start(deck, hero, pets);
   const [f, F] = useState(fresh);
-  const end = !f.hp || !f.boss;
+  const running = page === 2 && !f.reward;
+  const play = (key: string | number) => F((old) => act(old, key));
   useEffect(() => {
-    if (page !== 2 || end) return;
-    const id = setInterval(() => F((x) => act(x, "tick")), 1000);
+    if (!running) return;
+    const id = setInterval(() => play("tick"), 100);
     return () => clearInterval(id);
-  }, [page, end]);
+  }, [running]);
+  useEffect(() => {
+    if (f.reward) {
+      set((u) => ({ ...u, gems: u.gems + f.reward }));
+      C(false);
+    }
+  }, [f.reward]);
+  useEffect(() => {
+    if (f.shake) navigator.vibrate?.(25);
+  }, [f.shake]);
   function open(i: number) {
-    if (i === 2 && page !== 2) F(fresh());
+    if (i === 2 && deck.length < 5) {
+      alert("至少需裝備 5 把武器才能出戰");
+      return;
+    }
+    if (i === 2 || page === 2) F(fresh());
     go(i);
+    C(false);
     S(-1);
     L([]);
   }
-  function draw(n: number) {
-    if (gems < n * 30) return;
-    const a = [...bag],
-      items = Array.from({ length: n }, () => Math.floor(Math.random() * 12));
-    items.forEach((i) => a[i]++);
-    B(a);
-    G(gems - n * 30);
-    L(items);
-  }
-  function equip(id: number) {
-    D(deck.map((v, k) => (k === slot ? id : v)));
+  function equip(id: string) {
+    const a = [...deck];
+    a.splice(slot, 1, ...(id ? [id] : []));
+    set({ ...user, deckWeaponIds: a });
     S(-1);
   }
-  const h = heroes[hero],
-    p = beasts[pet],
-    stats = page === 1 ? fresh().stats : f.stats;
+  function pull(n: number) {
+    if (gems < n * 30) return;
+    const ids = draw(n);
+    L(ids);
+    set({ ...user, gems: gems - n * 30, ownedWeaponIds: [...bag, ...ids] });
+  }
   const portrait = (
-    <Art path={"characters/" + h.file}>
+    <Art path={h.imageUrl}>
       <Portrait priest={!!hero} />
     </Art>
   );
-  function beast(i: number) {
-    const Icon = [Bird, Moon, Leaf][i];
-    return (
-      <Art path={"nightmares/" + beasts[i].file}>
-        <Icon />
-      </Art>
-    );
-  }
   return (
     <main>
       <div className="forest">
@@ -153,8 +164,8 @@ function App() {
         ))}
       </div>
       <header className="flex items-center justify-between">
-        <b>Lv. 01</b>
-        <div>AP　80 / 80{bar(80, 80, "#68cbbd")}</div>
+        <b>Lv.1</b>
+        <div>AP 100/100{bar(100, 100, "#68cbbd")}</div>
         <span className="flex gap-2">
           <Gem size={19} color="#89dfff" />
           {gems.toLocaleString()}
@@ -166,8 +177,8 @@ function App() {
           <h1>灰燼聖約</h1>
           <div className="portrait">{portrait}</div>
           <article>
-            <button onClick={() => H(1 - hero)}>
-              ‹　 {h.name}　·　{h.job}　 ›
+            <button onClick={() => set({ ...user, hero: 1 - hero })}>
+              {h.name} · {h.job}　切換角色 ›
             </button>
             <p>「{h.quote}」</p>
           </article>
@@ -178,151 +189,188 @@ function App() {
       )}
       {page === 1 && (
         <section>
-          <h2>裝備編組</h2>
-          <button onClick={() => H(1 - hero)}>
-            {h.name} · {h.job}　{h.fav} +20%　›
-          </button>
-          <b>綜合值　{stats.reduce((a, b) => a + b)}</b>
+          <b>
+            {h.name}　{types[h.favoriteWeaponType as keyof typeof types]}{" "}
+            +20%　綜合值 {score(stats)}
+          </b>
           <div className="flex justify-around">
-            {stats.map((v, i) => (
+            {Object.values(stats).map((v, i) => (
               <small key={i}>
-                {["物攻", "物防", "魔攻", "魔防"][i]} {v}
+                {["物攻", "魔攻", "物防", "魔防"][i]} {v}
               </small>
             ))}
           </div>
-          <small>
-            首格主武器　◇　副武器 {deck.filter((v) => v >= 0).length - 1} / 19
-          </small>
+          <button onClick={() => set({ ...user, deckWeaponIds: auto(bag) })}>
+            最強自動編組　◇　{deck.length}/20
+          </button>
           <div className="grid grid-cols-5 gap-1 flex-1 min-h-0 deck">
-            {deck.map((id, k) => (
-              <div key={k}>{card(id, () => S(k))}</div>
+            {Array.from({ length: 20 }, (_, k) => (
+              <div key={k}>{card(deck[k], () => S(k))}</div>
             ))}
           </div>
+          <small>夢魘 {pets.length}/5　·　點擊裝卸</small>
           <div className="grid grid-cols-3 gap-1">
-            {beasts.map((v, k) => (
-              <button
-                key={k}
-                className={pet === k ? "active" : ""}
-                onClick={() => P(k)}
-              >
-                {beast(k)}
-                {v.name}
-                <small>
-                  {v.buff} +{v.power}% · {v.duration}s
-                </small>
-              </button>
-            ))}
+            {nightmares.map(({ id, name }, i) => {
+              const on = pets.includes(id);
+              return (
+                <button
+                  key={id}
+                  className={on ? "active" : ""}
+                  onClick={() =>
+                    set({
+                      ...user,
+                      equippedNightmareIds: on
+                        ? pets.filter((k) => k !== id)
+                        : [...pets, id].slice(0, 5),
+                    })
+                  }
+                >
+                  {petIcon(i)}
+                  {name}
+                  <small>{on ? "已裝備" : "未裝備"}</small>
+                </button>
+              );
+            })}
           </div>
           {slot >= 0 && (
             <aside>
-              <h2>{slot ? "副武器 " + slot : "主武器"} · 背包</h2>
-              <small>數字為可用件數，零件時可交換已裝備武器</small>
+              <h2>背包 · {slot + 1}</h2>
+              <small>已裝備 / 持有　·　可先卸下再換裝</small>
               <div className="grid grid-cols-4 gap-1 flex-1 min-h-0">
-                {bag.map((n, i) => {
-                  const left = n - deck.filter((v) => v === i).length;
+                {weapons.map(({ id }) => {
+                  const n = bag.filter((v) => v === id).length,
+                    k = deck.filter((v) => v === id).length;
                   return (
-                    <div key={i}>
-                      {card(
-                        i,
-                        () => {
-                          if (left) equip(i);
-                          else {
-                            const j = deck.indexOf(i);
-                            D(
-                              deck.map((v, k) =>
-                                k === slot ? i : k === j ? deck[slot] : v,
-                              ),
-                            );
-                            S(-1);
-                          }
-                        },
-                        true,
-                        !left && deck[slot] < 0 && deck.indexOf(i) === 0,
-                        left,
-                      )}
+                    <div key={id}>
+                      {card(id, () => equip(id), false, k >= n, k + "/" + n)}
                     </div>
                   );
                 })}
               </div>
-              {!!slot && <button onClick={() => equip(-1)}>卸下</button>}
+              {deck[slot] && <button onClick={() => equip("")}>卸下</button>}
               <button onClick={() => S(-1)}>關閉</button>
             </aside>
           )}
         </section>
       )}
       {page === 2 && (
-        <section>
-          <div className="grid grid-cols-2 gap-5 text-sm">
-            <div>
-              火 ✦ 枯冠王　{f.boss}
-              {bar(f.boss, 18000)}攻擊 {4 - (f.time % 4)}s
-              {bar(f.time % 4, 4, "#f6ac59")}
-            </div>
-            <div>
-              {h.name}　{f.hp} / {h.hp}
-              {bar(f.hp, h.hp, "#62c9ad")}
-              {f.atkEnd > f.time && "攻↑ "}
-              {f.defEnd > f.time && "防↑ "}
-              {f.aura > f.time && "全隊" + p.buff + "↑"}
+        <section className="fight">
+          <div className="flex gap-3 items-center">
+            <button onClick={() => C(true)}>撤退</button>
+            <div className="flex-1">
+              <small>
+                {elements[f.element]} ✦ 枯冠王　{f.boss}/3000　攻擊{" "}
+                {(6 - (f.time % 60) / 10).toFixed(1)}s
+              </small>
+              {bar(f.boss, 3000)}
+              {bar(f.time % 60, 60, "#f6ac59")}
             </div>
           </div>
-          <div className="arena" key={f.seq}>
+          <div className="arena" key={f.shake}>
             <Skull />
             <div>{portrait}</div>
             <span>
-              <Shield /> AI 守衛
+              <ChessPawn />
+              <ChessPawn />
             </span>
-            <strong>{f.msg}</strong>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex-1">
-              SP　{f.sp} / 100{bar(f.sp, 100, "#65beff")}
-            </div>
-            <button onClick={() => F(act(f, "cast"))} disabled={f.used}>
-              {beast(pet)}{" "}
-              {f.cast
-                ? f.cast + "s 詠唱"
-                : f.used
-                  ? "已召喚"
-                  : p.name + " · 召喚"}
-            </button>
-          </div>
-          <div className="grid grid-cols-5 gap-1 h-[22%]">
-            {f.hand.map((v, i) => (
-              <div key={i}>
-                {card(
-                  v,
-                  () => {
-                    F(act(f, i));
-                    navigator.vibrate?.(24);
-                  },
-                  true,
-                  !!f.reload || v < 0 || weapons[v].cost > f.sp,
-                )}
-              </div>
+            {f.popups.map((p) => (
+              <strong
+                key={p.id}
+                style={{ left: p.left + "%", top: p.top + "%", color: p.color }}
+              >
+                {p.text}
+              </strong>
             ))}
           </div>
           <small>
-            牌庫 {f.pile.length}/{f.pool.length}　·　
-            {f.reload ? "重新裝填 " + f.reload + "s" : "Reload"}{" "}
+            {h.name}　
+            {Object.keys(labels).map((c) =>
+              buff(f, c) ? labels[c] + Math.round(buff(f, c) * 100) + "% " : "",
+            )}
           </small>
-          {bar(5 - f.reload, 5, "#cca76a")}
-          {end && (
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div>
+              HP {f.hp}/1000{bar(f.hp, 1000, "#62c9ad")}
+            </div>
+            <div>
+              SP {f.sp}/200{bar(f.sp, 200, "#65beff")}
+            </div>
+          </div>
+          <div className="flex gap-1 min-h-11">
+            {nightmares.map(
+              (n, i) =>
+                pets.includes(n.id) && (
+                  <button
+                    key={n.id}
+                    className="flex-1 text-xs"
+                    disabled={!!f.used || f.sp < n.spCost}
+                    onClick={() => play(n.id)}
+                  >
+                    {petIcon(i)}
+                    {n.name}
+                    <small>
+                      {f.used === n.id && f.cast
+                        ? "詠唱 " + (f.cast / 10).toFixed(1) + "s"
+                        : f.used
+                          ? "鎖定"
+                          : labels[n.channel] + " · " + n.spCost + " SP"}
+                    </small>
+                  </button>
+                ),
+            )}
+          </div>
+          <div className="relative grid grid-cols-5 gap-1 h-[21%]">
+            {f.hand.map((id, i) => (
+              <div key={i}>
+                {card(
+                  id,
+                  () => play(i),
+                  true,
+                  !!f.reload || !id || byId[id].spCost > f.sp,
+                )}
+              </div>
+            ))}
+            {(!!f.reload || !f.hand.some(Boolean)) && (
+              <div className="absolute inset-0 grid place-items-center bg-black/80">
+                {f.reload
+                  ? "Reload 倒數中 " + (f.reload / 10).toFixed(1) + "s"
+                  : "等待 SP 回復中…（需 20 SP）"}
+              </div>
+            )}
+          </div>
+          <button
+            disabled={!!f.reload || f.sp < 20}
+            onClick={() => play("reload")}
+          >
+            牌庫 {f.pile.length}/{deck.length}　·　Reload　20 SP{" "}
+            {bar(50 - f.reload, 50, "#cca76a")}
+          </button>
+          {!!f.reward ? (
             <aside className="justify-center">
-              <h1>{f.hp ? "霧林破曉" : "誓約破碎"}</h1>
-              <button onClick={() => F(fresh())}>再次挑戰</button>
+              <h1>{f.hp ? "勝利" : "戰敗"}</h1>
+              <p>魔晶石 +{f.reward}</p>
+              <button onClick={() => open(2)}>再戰</button>
+              <button onClick={() => open(0)}>返回主頁</button>
             </aside>
+          ) : (
+            confirm && (
+              <aside className="justify-center">
+                <b>確定要放棄戰鬥嗎？</b>
+                <button onClick={() => open(0)}>確認撤退</button>
+                <button onClick={() => C(false)}>繼續戰鬥</button>
+              </aside>
+            )
           )}
         </section>
       )}
       {page === 3 && (
         <section className="justify-center">
           <h2>永夜祈願</h2>
-          <small>十二種武器等機率 · 自動收入背包</small>
+          <small>SS 3% · S 15% · A 82%　十連必得 S 以上</small>
           {loot.length ? (
             <div key={gems} className="loot grid grid-cols-5 gap-1 h-[45%]">
-              {loot.map((v, i) => (
-                <div key={i}>{card(v, () => open(1))}</div>
+              {loot.map((id, i) => (
+                <div key={i}>{card(id, () => open(1))}</div>
               ))}
             </div>
           ) : (
@@ -335,18 +383,19 @@ function App() {
               key={n}
               className="red"
               disabled={gems < n * 30}
-              onClick={() => draw(n)}
+              onClick={() => pull(n)}
             >
               {n === 1 ? "單抽" : "十連抽"}　<Gem /> {n * 30}
             </button>
           ))}
-          {gems < 30 && <button onClick={() => G(3000)}>領取測試魔晶石</button>}
+          <small>武器已收入背包，請至編組裝備</small>
         </section>
       )}
       <nav className="grid grid-cols-4">
         {[Castle, Layers, Swords, Gem].map((Icon, k) => (
           <button
             key={k}
+            disabled={running}
             className={page === k ? "active" : ""}
             onClick={() => open(k)}
           >
