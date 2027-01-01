@@ -1,112 +1,201 @@
-import { heroes, weapons, beasts } from "./data/gameData";
-function shuffle(ids: number[]) {
-  const a = [...ids];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+import {
+  byId,
+  heroes,
+  weapons,
+  nightmares,
+  type Element,
+} from "./data/gameData";
+type Stats = { pAtk: number; mAtk: number; pDef: number; mDef: number };
+export const score = (s: Stats) => s.pAtk + s.mAtk + s.pDef + s.mDef;
+export const auto = (ids: string[]) =>
+  [...ids].sort((a, b) => score(byId[b]) - score(byId[a])).slice(0, 20);
+export function totals(ids: string[], hero: number) {
+  const { pAtk, mAtk, pDef, mDef } = heroes[hero];
+  const s = { pAtk, mAtk, pDef, mDef };
+  for (const id of ids)
+    for (const k of Object.keys(s) as (keyof Stats)[]) s[k] += byId[id][k];
+  return s;
 }
-export function start(deck: number[], hero: number, pet: number) {
-  const pool = deck.filter((i) => i >= 0),
-    h = heroes[hero];
-  const stats = h.stats.map((v, k) =>
-    pool.reduce((n, i) => n + weapons[i].stats[k], v),
-  );
-  const pile = shuffle(pool);
+export function draw(count: number, rng = Math.random) {
+  function roll(limit = 100) {
+    const x = rng() * limit;
+    const pool = weapons.filter(
+      (w) => w.rarity === (x < 3 ? "SS" : x < 18 ? "S" : "A"),
+    );
+    return pool[Math.floor(rng() * pool.length)].id;
+  }
+  const ids = Array.from({ length: count }, () => roll());
+  if (count === 10 && ids.every((id) => byId[id].rarity === "A"))
+    ids[9] = roll(18);
+  return ids;
+}
+function deal(ids: string[]) {
+  const pile = [...ids];
+  for (let i = pile.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pile[i], pile[j]] = [pile[j], pile[i]];
+  }
+  return { pile, hand: pile.splice(0, 5) };
+}
+type Effect = { channel: string; value: number; end: number };
+type Popup = {
+  text: string;
+  color: string;
+  left: number;
+  top: number;
+  at: number;
+  id: number;
+};
+export function start(deck: string[], hero: number, pets: string[]) {
+  const ws = deck.map((id) => byId[id]),
+    damage = ws.filter((w) => w.skillType === "damage");
+  const avg = damage.length
+    ? damage.reduce((v, w) => v + w.basePower, 0) / damage.length
+    : 150;
+  const ai =
+    ws.filter((w) => w.damageType === "physical").length * 2 >= deck.length
+      ? "physical"
+      : "magical";
+  const element: Element = (["fire", "water", "wind", "none"] as const)[
+    Math.floor(Math.random() * 4)
+  ];
   return {
-    pool,
-    h,
-    stats,
-    pet: beasts[pet],
-    pile,
-    hand: pile.splice(0, 5),
-    sp: 100,
-    hp: h.hp,
-    boss: 18000,
+    deck,
+    hero,
+    pets,
+    avg,
+    ai,
+    element,
+    stats: totals(deck, hero),
+    ...deal(deck),
+    hp: 1000,
+    boss: 3000,
+    sp: 200,
     time: 0,
-    cast: 0,
-    used: false,
-    aura: 0,
-    atk: 0,
-    def: 0,
-    atkEnd: 0,
-    defEnd: 0,
     reload: 0,
-    msg: "",
+    used: "",
+    cast: 0,
+    effects: [] as Effect[],
+    popups: [] as Popup[],
     seq: 0,
+    shake: 0,
+    reward: 0,
   };
 }
 type Fight = ReturnType<typeof start>;
-export function act(old: Fight, key: number | "tick" | "cast") {
-  if (old.hp <= 0 || old.boss <= 0) return old;
-  const s = { ...old, hand: [...old.hand], pile: [...old.pile] };
-  const say = (msg: string) => {
-    s.msg = msg;
-    s.seq++;
-  };
-  const buff = (kind: string) =>
-    (s.aura > s.time && s.pet.buff.includes(kind) ? s.pet.power : 0) +
-    (kind === "攻"
-      ? s.atkEnd > s.time
-        ? s.atk
-        : 0
-      : s.defEnd > s.time
-        ? s.def
-        : 0);
-  const hit = (base: number) => {
-    const n = Math.round(base * (1 + buff("攻") / 100));
-    s.boss = Math.max(0, s.boss - n);
-    say("− " + n);
-  };
-  if (key === "cast") {
-    if (!s.used) {
-      s.used = true;
-      s.cast = 8;
-    }
-  } else if (key === "tick") {
-    s.time++;
-    s.sp = Math.min(100, s.sp + 5);
-    if (s.reload && !--s.reload) {
-      s.pile = shuffle(s.pool);
-      s.hand = s.pile.splice(0, 5);
-    }
-    if (s.time % 4 === 0) {
-      const n = Math.round(
-        620 / (1 + (s.stats[1] + s.stats[3]) / 1200) / (1 + buff("防") / 100),
-      );
-      s.hp = Math.max(0, s.hp - n);
-      say("受擊 −" + n);
-    } else if (s.time % 2 === 0) hit(190);
-    if (s.cast && !--s.cast) {
-      s.aura = s.time + s.pet.duration;
-      say("全隊" + s.pet.buff + " ↑");
-    }
-  } else {
-    const w = weapons[s.hand[key]];
-    if (!w || s.reload || s.sp < w.cost) return old;
-    s.sp -= w.cost;
-    const p = Math.round(w.power * (s.h.fav === w.type ? 1.2 : 1));
-    if (w.effect === "攻" || w.effect === "防") {
-      if (w.effect === "攻") {
-        s.atk = p;
-        s.atkEnd = s.time + 12;
-      } else {
-        s.def = p;
-        s.defEnd = s.time + 12;
-      }
-      say(w.effect + " ↑ " + p + "%");
-    } else if (w.effect === "治") {
-      const n = Math.round((s.stats[2] * p) / 150);
-      s.hp = Math.min(s.h.hp, s.hp + n);
-      say("+ " + n);
-    } else
-      hit(
-        ((s.stats[w.effect === "物" ? 0 : 2] * p) / 100) *
-          [1, 1.3, 0.8][s.hand[key] % 3],
-      );
-    s.hand[key] = s.pile.shift() ?? -1;
-    if (!s.pile.length) s.reload = 5;
+export function mult(a: Element, b: Element) {
+  if (a === "none" || b === "none" || a === b) return 1;
+  return { fire: "wind", wind: "water", water: "fire" }[a] === b ? 1.3 : 0.7;
+}
+export function buff(s: Fight, c: string) {
+  return (
+    Math.min(
+      ["def", "weak"].includes(c) ? 50 : Infinity,
+      Math.max(
+        0,
+        ...s.effects
+          .filter((e) => e.channel === c && e.end > s.time)
+          .map((e) => e.value),
+      ),
+    ) / 100
+  );
+}
+export const labels: Record<string, string> = {
+  physical: "物攻↑",
+  magical: "魔攻↑",
+  weak: "敵防↓",
+  def: "防禦↑",
+};
+// Clock and durations use tenths of a second.
+export function act(old: Fight, key: number | string) {
+  if (old.reward) return old;
+  const s = { ...old, popups: [...old.popups] };
+  function pop(text: string, color: string, left: number, top = 45) {
+    s.popups.push({ text, color, left, top, at: s.time, id: ++s.seq });
+    if (color === "#ef4444") s.shake++;
   }
+  function apply(channel: string, value: number, duration: number, name = "") {
+    s.effects = s.effects.filter(
+      (e) =>
+        e.channel !== channel ||
+        e.value !== value ||
+        e.end > s.time + duration * 10,
+    );
+    if (!s.effects.some((e) => e.channel === channel && e.value === value))
+      s.effects.push({ channel, value, end: s.time + duration * 10 });
+    pop(name + " " + labels[channel] + value + "%", "#f59e0b", 50, 23);
+  }
+  const boost = (c: string) => (1 + buff(s, c)) * (1 + buff(s, "weak"));
+  function reload() {
+    s.sp -= 20;
+    s.reload = 50;
+  }
+  if (key === "tick") {
+    s.time++;
+    s.popups = s.popups.filter((p) => s.time - p.at < 10);
+    s.effects = s.effects.filter((e) => e.end > s.time);
+    s.sp = Math.min(200, s.sp + 0.25);
+    if (s.reload && !--s.reload) Object.assign(s, deal(s.deck));
+    if (s.cast && !--s.cast) {
+      const n = nightmares.find((n) => n.id === s.used)!;
+      apply(n.channel, n.value, n.duration, n.name);
+    }
+    if (s.time % 50 === 0) {
+      for (const top of [40, 65]) {
+        const hit = Math.round(s.avg * 0.6 * boost(s.ai));
+        s.boss -= hit;
+        pop("−" + hit, "#fde047", 20, top);
+        if (s.boss <= 0) break;
+      }
+    }
+    if (s.boss > 0 && s.time % 60 === 0) {
+      const def = s.element === "none" ? s.stats.pDef : s.stats.mDef;
+      const hit = Math.round(
+        150 * (1 - buff(s, "def")) * Math.max(0.5, 1 - def / 5000),
+      );
+      s.hp -= hit;
+      pop("−" + hit, "#ef4444", 76);
+    }
+  } else if (key === "reload") {
+    if (s.reload || s.sp < 20) return old;
+    reload();
+  } else if (typeof key === "string") {
+    const n = nightmares.find((n) => n.id === key);
+    if (!n || !s.pets.includes(key) || s.used || s.sp < n.spCost) return old;
+    s.used = key;
+    s.sp -= n.spCost;
+    s.cast = n.cast * 10;
+  } else {
+    const w = byId[s.hand[key]];
+    if (!w || s.reload || s.sp < w.spCost) return old;
+    s.sp -= w.spCost;
+    const fav = w.type === heroes[s.hero].favoriteWeaponType ? 1.2 : 1;
+    if (w.skillType === "damage") {
+      const atk = w.damageType === "physical" ? s.stats.pAtk : s.stats.mAtk;
+      const hit = Math.round(
+        (atk * 0.2 + w.basePower) *
+          mult(w.element, s.element) *
+          fav *
+          (1 + buff(s, w.damageType)) *
+          (1 + buff(s, "weak")),
+      );
+      s.boss -= hit;
+      pop("−" + hit, "#ef4444", 20);
+    } else if (w.skillType === "heal") {
+      const heal = Math.round((s.stats.mAtk * 0.15 + w.basePower) * fav);
+      s.hp = Math.min(1000, s.hp + heal);
+      pop("+" + heal, "#22c55e", 76);
+    } else
+      apply(w.skillType === "buff" ? w.damageType : "weak", w.skillValue, 20);
+    s.hand = [...s.hand];
+    s.pile = [...s.pile];
+    s.hand[key] = s.pile.shift() ?? "";
+  }
+  if (s.boss <= 0 || s.hp <= 0) {
+    s.boss = Math.max(0, s.boss);
+    s.hp = Math.max(0, s.hp);
+    s.reward = s.hp ? 50 : 10;
+    s.cast = 0;
+  } else if (!s.reload && !s.hand.some(Boolean) && s.sp >= 20) reload();
   return s;
 }

@@ -5,25 +5,94 @@ registerHooks({
     return next(id === "./data/gameData" ? id + ".ts" : id, ctx);
   },
 });
-const { act, start } = await import("./src/battle.ts");
-let s = start(
-  Array.from({ length: 20 }, (_, i) => i % 12),
-  0,
-  0,
-);
-assert.equal(s.pile.length, 15);
-for (let i = 0; i < 15; i++) s = act({ ...s, sp: 100 }, 0);
-assert.equal(s.reload, 5);
-assert.equal(act(s, 1), s);
-s = act({ ...s, sp: 0 }, "cast");
-for (let i = 1; i <= 8; i++) {
-  s = act(s, "tick");
-  assert.equal(s.sp, i * 5);
-  assert.equal(s.cast, 8 - i);
-  if (i === 5) assert.equal(s.pile.length, 15);
+const { act, start, draw, auto, mult, buff, score } =
+  await import("./src/battle.ts");
+const { initial, byId } = await import("./src/data/gameData.ts");
+const ids = initial.deckWeaponIds,
+  pets = initial.equippedNightmareIds;
+function tick(s, n) {
+  for (let i = 0; i < n; i++) s = act(s, "tick");
+  return s;
 }
-assert.ok(s.aura > s.time && s.hp < s.h.hp);
-assert.equal(act(s, "cast").cast, 0);
-s = start(Array(20).fill(0), 0, 1);
-assert.equal(act(s, 0).boss, 18000 - Math.round(s.stats[0] * 1.5));
-console.log("Battle checks passed");
+let s = start(ids, 0, pets);
+assert.equal(s.pile.length, 7);
+assert.equal(s.ai, "physical");
+assert.equal(s.avg, 235);
+assert.equal(mult("wind", "water"), 1.3);
+assert.equal(mult("wind", "fire"), 0.7);
+assert.equal(mult("none", "water"), 1);
+const hit = act({ ...s, element: "wind", hand: [ids[0]] }, 0);
+assert.equal(
+  hit.boss,
+  3000 - Math.round((s.stats.pAtk * 0.2 + 280) * 1.3 * 1.2),
+);
+let t = start(ids, 1, pets);
+assert.equal(
+  act({ ...t, hp: 1, hand: [ids[6]] }, 0).hp,
+  1 + Math.round((t.stats.mAtk * 0.15 + 260) * 1.2),
+);
+for (const n of [5, 12, 20]) {
+  const deck = Array(n).fill(ids[9]);
+  let a = start(deck, 0, pets);
+  assert.equal(a.avg, 150);
+  assert.equal(a.ai, "magical");
+  for (let j = 0; j < n; j++) {
+    a = act({ ...a, sp: 20 }, a.hand.findIndex(Boolean));
+    assert.equal(a.reload, 0);
+  }
+  assert.equal(a.sp, 0);
+  a = tick(a, 80);
+  assert.equal(a.reload, 50);
+  assert.equal(a.sp, 0);
+  a = tick(a, 50);
+  assert.equal(a.sp, 12.5);
+  assert.equal(a.hand.length, 5);
+  assert.equal(a.pile.length, n - 5);
+}
+s = act(s, pets[0]);
+assert.equal(s.sp, 150);
+assert.equal(act(s, pets[2]), s);
+s = act({ ...s, hand: [ids[8]] }, 0);
+assert.equal(buff(s, "physical"), 0.2);
+s = tick(act(s, "reload"), 79);
+assert.equal(s.cast, 1);
+assert.equal(s.boss, 3000 - 2 * Math.round(235 * 0.6 * 1.2));
+assert.equal(
+  s.hp,
+  1000 -
+    Math.round(
+      150 * (1 - (s.element === "none" ? s.stats.pDef : s.stats.mDef) / 5000),
+    ),
+);
+s = act(s, "tick");
+assert.equal(buff(s, "physical"), 0.3);
+assert.equal(buff(tick(s, 300), "physical"), 0);
+for (const [hp, boss, reward] of [
+  [1, 3000, 10],
+  [1000, 1, 50],
+]) {
+  const end = tick(act({ ...t, hp, boss }, pets[2]), 60);
+  assert.equal(end.reward, reward);
+  assert.equal(end.cast, 0);
+  assert.equal(act(end, "tick"), end);
+}
+for (const [x, r] of [
+  [0, "SS"],
+  [0.03, "S"],
+  [0.18, "A"],
+])
+  assert.equal(byId[draw(1, () => x)[0]].rarity, r);
+for (const [x, r] of [
+  [0.16, "SS"],
+  [0.17, "S"],
+]) {
+  let i = 0;
+  const loot = draw(10, () => (++i === 21 ? x : 0.99));
+  assert.equal(byId[loot[9]].rarity, r);
+}
+const best = auto([...ids, ...ids]);
+assert.equal(best.length, 20);
+assert.ok(
+  best.every((id, i) => !i || score(byId[id]) <= score(byId[best[i - 1]])),
+);
+console.log("Battle, deck and gacha passed");
