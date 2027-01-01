@@ -125,8 +125,7 @@ nav svg {
   display: block;
   margin: 0 auto 4px;
 }
-.active,
-.deck > div:first-child button {
+.active {
   color: #ffdc91;
   background: linear-gradient(#77512e66, #1d1420);
   border-top: 2px solid #f5cb7a;
@@ -195,13 +194,13 @@ article button {
 aside .grid {
   grid-auto-rows: 1fr;
 }
-.e0 {
+.fire {
   --tone: #ff7778;
 }
-.e1 {
+.water {
   --tone: #75c8ff;
 }
-.e2 {
+.wind {
   --tone: #76e7ba;
 }
 .card {
@@ -325,6 +324,56 @@ strong {
     padding: 0;
   }
   .card small {
+    font-size: 10px;
+  }
+}
+.none {
+  --tone: #bdb7c7;
+}
+.card {
+  position: relative;
+  font-size: clamp(10px, 2.84vw, 13px);
+  line-height: 1.25;
+}
+.card em {
+  align-self: flex-end;
+  margin-right: 5px;
+  font: 12px Georgia;
+  color: #ffe2a9;
+}
+.card svg,
+.card img {
+  min-height: 0;
+}
+strong {
+  width: auto;
+  translate: -50% 0;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 20px;
+}
+.fight {
+  gap: 0.65dvh;
+  padding-block: 1dvh;
+}
+.fight button {
+  padding: 3px;
+}
+nav button:disabled:not(.active) {
+  background: black;
+  opacity: 0.32;
+}
+.arena span svg {
+  color: #e4c78d;
+  fill: #282033;
+  width: 32px;
+  height: 32px;
+}
+@media (max-height: 700px) {
+  .deck .card small {
+    display: none;
+  }
+  .fight small {
     font-size: 10px;
   }
 }
