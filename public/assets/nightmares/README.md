@@ -1,2 +1,4 @@
 上傳同名 PNG 到這個資料夾，合併到 main 並等待 Pages 部署。建議透明背景，角色直式，其他正方形。
-raven.png、wolf.png、spirit.png
+- nm_01.png 烏鴉使者
+- nm_02.png 深淵人魚
+- nm_03.png 終焉巨龍
