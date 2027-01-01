@@ -1,0 +1,497 @@
+main {
+  color: #e8d8b5;
+}
+nav button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding-inline: 0;
+}
+aside {
+  overflow: auto;
+}
+.library,
+.cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.48;
+  pointer-events: none;
+}
+.cover {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #4a1414;
+  background:
+    radial-gradient(
+      ellipse at 50% 43%,
+      #fffef7 12%,
+      #fff9e3aa 42%,
+      transparent 76%
+    ),
+    radial-gradient(ellipse, #fffdfa, #e8d8b5 74%, #ad8450);
+  box-shadow:
+    inset 0 0 0 5px #e8d8b5,
+    inset 0 0 0 6px #8c6528;
+}
+.cover .library {
+  color: #8c6528;
+  mask-image: radial-gradient(ellipse, transparent 20%, #1b140e 80%);
+}
+.cover > img {
+  opacity: 1;
+}
+.cover .rose {
+  position: relative;
+  width: min(62%, 34dvh);
+  height: auto;
+  filter: drop-shadow(0 6px 6px #4a141433);
+}
+.cover h1 {
+  position: relative;
+  margin: 2dvh 0 1dvh;
+  font-size: clamp(36px, 11vw, 54px);
+  color: #4a1414;
+  text-shadow:
+    0 2px #fffce9,
+    0 0 12px #fffce9;
+  font-weight: bold;
+}
+.cover span,
+.cover b {
+  position: relative;
+  font-size: 12px;
+  letter-spacing: 0.38em;
+  font-weight: bold;
+  text-shadow: 0 0 5px #fffce9;
+}
+.cover b {
+  position: absolute;
+  bottom: 12%;
+  animation: pulse 1.6s infinite alternate;
+}
+.turn {
+  transform-origin: left;
+  animation: flip 0.6s ease-in both;
+  pointer-events: none;
+}
+@keyframes flip {
+  to {
+    transform: perspective(1100px) rotateY(-100deg);
+    filter: brightness(0.62);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.34;
+  }
+}
+.bottle {
+  position: absolute;
+  right: 3%;
+  top: 9%;
+  display: grid;
+  justify-items: center;
+  background: radial-gradient(
+    ellipse at 30% 20%,
+    #fff7d484,
+    #5f5142 28%,
+    #1b140e 85%
+  );
+  border-radius: 35%;
+  font-size: 12px;
+}
+.bottle svg {
+  width: 33px;
+  height: 35px;
+}
+.paper {
+  flex: 1;
+  color: #4a1414;
+  font-size: 1.18em;
+  background:
+    repeating-linear-gradient(35deg, #8c652808 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse, #faf0d2, #e8d8b5 60%, #b08a53);
+  border: 5px double #8c6528;
+  box-shadow:
+    inset 0 0 22px #8c6528aa,
+    0 5px 8px #1b140e;
+}
+.paper small {
+  color: #583720;
+  margin-top: 0.6em;
+}
+.paper svg {
+  width: 29px;
+  height: 29px;
+  margin-right: 0.5em;
+}
+.mono {
+  background: #0b0907;
+  color: #e9e6df;
+}
+.mono button {
+  border: none;
+  background: none;
+  box-shadow: none;
+  position: relative;
+}
+.mono span {
+  position: absolute;
+  right: 6%;
+  top: 4%;
+  writing-mode: vertical-rl;
+  font-size: min(38vw, 25dvh);
+  opacity: 0.08;
+}
+.mono p {
+  letter-spacing: 0.15em;
+  line-height: 2.3;
+  font-size: 18px;
+  animation: appear 0.65s both;
+}
+.mono small {
+  margin-top: 8dvh;
+}
+@keyframes appear {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.duel {
+  padding: 1dvh 3%;
+  gap: 0.8dvh;
+  background: linear-gradient(#1b140e, #372719 54%, #1b140e 84%);
+}
+.speech,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.speech > div {
+  width: clamp(42px, 7dvh, 70px);
+  aspect-ratio: 1;
+  border: 3px double #d4af6a;
+  background: #4a1414;
+}
+.speech svg,
+.speech img,
+.lead > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.speech p {
+  flex: 1;
+  background: #0b0907;
+  padding: 12px;
+  font-size: 0.9em;
+  clip-path: polygon(
+    0 50%,
+    6% 41%,
+    4% 0,
+    94% 7%,
+    100% 0,
+    97% 40%,
+    100% 90%,
+    89% 100%,
+    9% 93%,
+    4% 100%,
+    6% 60%
+  );
+}
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #987442,
+    #362014 54%,
+    #100c08
+  );
+  border-block: 3px double #8c6528;
+  isolation: isolate;
+}
+.stage .library {
+  transform: rotate(180deg);
+  color: #aa8850;
+  opacity: 0.35;
+}
+.pages {
+  position: absolute;
+  inset: 36% -8% -14%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 40%,
+      #8c65288c 49%,
+      #4f321b 50%,
+      #f7dfa5 51%,
+      transparent 60%
+    ),
+    repeating-linear-gradient(0deg, #8c652843 0 1px, transparent 1px 8px),
+    radial-gradient(#f6e7bc, #a77a41);
+  border: 6px double #8c6528;
+  transform: perspective(360px) rotateX(42deg);
+  border-radius: 16%;
+}
+.pages:after {
+  content: "✧";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 87%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  font-size: 14dvh;
+  color: #fff4bd99;
+  border: 6px double #fff7bd99;
+  border-radius: 50%;
+  box-shadow:
+    0 0 20px #f9d98c,
+    inset 0 0 25px #fff9c7;
+}
+.enemy {
+  position: absolute;
+  top: 3%;
+  right: 2%;
+  width: 47%;
+  font-size: 12px;
+  background: #1b140ec9;
+  padding: 3px;
+}
+.team {
+  position: absolute;
+  left: 2%;
+  width: 42%;
+  top: 5%;
+  bottom: 4%;
+  display: grid;
+  grid-template-columns: repeat(2, 31%);
+  justify-content: space-between;
+  align-content: space-between;
+  font: 10px Georgia;
+}
+.team > div {
+  background: #1b140e99;
+  border: 1px solid #b89256;
+}
+.team svg {
+  margin: auto;
+  width: 75%;
+  height: clamp(20px, 4dvh, 39px);
+  fill: #4a1414;
+}
+.team .assist {
+  border-color: #ffe2a9;
+  transform: translateX(4px);
+}
+.lead,
+.foe {
+  position: absolute;
+  left: 8%;
+  width: 30%;
+  height: 41%;
+  top: 29%;
+  filter: drop-shadow(0 4px 4px #1b140e);
+}
+.foe {
+  left: 54%;
+  width: 44%;
+  top: 30%;
+  height: 61%;
+  display: flex;
+  align-items: center;
+}
+.foe svg {
+  width: 100%;
+  height: 100%;
+  fill: #4a1414;
+  color: #e8d8b5;
+}
+.foe svg:nth-child(2) {
+  transform: translateY(-18%);
+}
+.banner,
+.hand > b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b0907db;
+  letter-spacing: 0.12em;
+  pointer-events: none;
+}
+.boss {
+  font: bold 24px Georgia;
+  color: #c83d32;
+  animation: warning 1.2s both;
+}
+@keyframes warning {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  82% {
+    opacity: 1;
+  }
+}
+.controls {
+  background: #130f0b;
+  border-block: 3px double #8c6528;
+}
+.controls button:first-child {
+  border-radius: 50%;
+  width: 62px;
+  height: 62px;
+  font-size: 12px;
+}
+.controls svg {
+  display: block;
+  margin: auto;
+}
+.hand {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.hand > div {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.hand .card {
+  position: relative;
+  padding: 0;
+  border: 4px ridge #ac9271;
+  overflow: hidden;
+}
+.hand .SS button {
+  border-color: #c6a4ce;
+  outline: 1px solid #d4af6a;
+}
+.hand .S button {
+  border-color: #f3ca6f;
+}
+.hand small {
+  position: absolute;
+  left: 2px;
+  bottom: 1px;
+  font: bold 12px Georgia;
+  color: #fff;
+  text-shadow:
+    1px 1px #0b0907,
+    -1px -1px #0b0907;
+  z-index: 1;
+}
+.hand small:first-child {
+  top: 1px;
+  bottom: auto;
+  color: var(--tone);
+  background: #1b140e;
+}
+.hand > b {
+  font-size: 13px;
+  z-index: 2;
+}
+.lit {
+  box-shadow: inset 0 0 22px #d4af6a;
+  color: #ffe6ad;
+}
+.swipe {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  background: radial-gradient(ellipse, #90714d55, transparent 75%);
+}
+.swipe svg {
+  pointer-events: none;
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  transform: translate(-50%, -50%);
+}
+.swipe .slash {
+  inset: 0;
+  transform: none;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px #e8d8b5);
+}
+progress {
+  display: block;
+  accent-color: #d4af6a;
+}
+@media (max-height: 660px) {
+  .duel {
+    gap: 3px;
+  }
+  .controls button:first-child {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+  }
+  .team {
+    font-size: 9px;
+  }
+  .team .bar {
+    margin: 1px 0;
+  }
+}
+.bottle svg.tiny {
+  position: absolute;
+  top: 20px;
+  width: 15px;
+  height: 15px;
+  fill: #4a1414;
+}
+main:has(aside) button:not(aside button) {
+  pointer-events: none;
+}
+.team > div:nth-child(2),
+.team > div:nth-child(3) {
+  translate: 6px 6px;
+}
+.team .assist {
+  animation: advance 0.65s;
+}
+@keyframes advance {
+  50% {
+    transform: translateX(12px);
+    color: #f8d895;
+  }
+}
+.duel > .bar {
+  margin: 0;
+  height: 4px;
+}
+@media (max-height: 680px) {
+  .team svg {
+    height: 18px;
+  }
+  .team .bar {
+    height: 4px;
+    margin: 2px 0;
+  }
+  .team {
+    top: 2%;
+  }
+  .lead {
+    width: 25%;
+    left: 10%;
+  }
+}

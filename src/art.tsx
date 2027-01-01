@@ -1,7 +1,9 @@
+declare const __artFiles__: string[];
+const files = new Set(__artFiles__);
 import { useState, type ReactNode } from "react";
 export function Art({ path, children }: { path: string; children: ReactNode }) {
   const [failed, set] = useState("");
-  return failed === path ? (
+  return !files.has(path) || failed === path ? (
     children
   ) : (
     <img
@@ -13,7 +15,7 @@ export function Art({ path, children }: { path: string; children: ReactNode }) {
   );
 }
 export function Portrait({ priest }: { priest: boolean }) {
-  const color = priest ? "#63dfff" : "#fa3852";
+  const color = priest ? "#8496a1" : "#922c30";
   return (
     <svg viewBox="0 0 360 460" aria-hidden>
       <defs>
