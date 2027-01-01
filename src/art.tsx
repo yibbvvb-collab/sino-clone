@@ -7,7 +7,7 @@ export function Art({ path, children }: { path: string; children: ReactNode }) {
     <img
       key={path}
       alt=""
-      src={import.meta.env.BASE_URL + "assets/" + path + ".png"}
+      src={import.meta.env.BASE_URL + "assets/" + path}
       onError={() => set(path)}
     />
   );
