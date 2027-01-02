@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Gem } from "lucide-react";
-import { BrassNav, Home, Pending } from "./Home";
-import { heroes, initial, weapons, nightmares, types } from "./data/gameData";
-import { auto, draw, totals, score } from "./battle";
+import { BrassNav, Home } from "./Home";
+import { heroes, weapons, nightmares, types } from "./data/gameData";
+import { auto, totals, score } from "./battle";
 import { Art, Portrait } from "./art";
 import { card, petIcon, bar } from "./cards";
 import { TitleScreen } from "./title/TitleScreen";
@@ -14,25 +14,19 @@ import { BattlePage } from "./BattlePage";
 import type { Chapter } from "./story/storyData";
 import "./style.css";
 import "./sinoalice.css";
-const defaults = {
-  ...initial,
-  rank: 1,
-  exp: 0,
-  ap: 100,
-  gold: 0,
-  cleared: [] as string[],
-  day: "",
-  runs: 0,
-};
+import { restore, sync, fmt, purchase, victoryGold } from "./inventory";
+import { Workshop } from "./Workshop";
+import { Gacha, Chat } from "./Theatre";
+import { Menu } from "./Menu";
+import "./phase.css";
 function today() {
   return new Date().toLocaleDateString("sv-SE");
 }
 const save = "ashen-v2";
 function App() {
-  const [user, set] = useState<typeof defaults>(() => ({
-    ...defaults,
-    ...JSON.parse(localStorage.getItem(save) ?? "{}"),
-  }));
+  const [user, set] = useState(() =>
+    restore(JSON.parse(localStorage.getItem(save) ?? "null")),
+  );
   useEffect(() => {
     const prior = JSON.parse(localStorage.getItem(save) ?? "{}");
     const quota =
@@ -50,11 +44,10 @@ function App() {
     equippedNightmareIds: pets,
   } = user;
   const h = heroes[hero],
-    stats = totals(deck, hero);
+    stats = totals(deck, hero, user.weaponLevels);
   const [gifts, claim] = useState(20);
   const [page, go] = useState(0),
     [slot, S] = useState(-1),
-    [loot, L] = useState<string[]>([]),
     [scene, show] = useState("title"),
     [mode, choose] = useState(""),
     [level, pick] = useState<Chapter>(),
@@ -63,7 +56,7 @@ function App() {
   function open(i: number) {
     go(i);
     S(-1);
-    L([]);
+
     choose("");
     show("menu");
     A(false);
@@ -141,6 +134,7 @@ function App() {
               const first = n === 50 && !u.cleared.includes(level.id);
               return {
                 ...u,
+                gold: u.gold + (n === 50 ? victoryGold : 0),
                 gems: u.gems + n + (first ? level.first : 0),
                 cleared: first ? [...u.cleared, level.id] : u.cleared,
               };
@@ -152,14 +146,8 @@ function App() {
   function equip(id: string) {
     const a = [...deck];
     a.splice(slot, 1, ...(id ? [id] : []));
-    set({ ...user, deckWeaponIds: a });
+    set(sync({ ...user, deckWeaponIds: a }));
     S(-1);
-  }
-  function pull(n: number) {
-    if (gems < n * 30) return;
-    const ids = draw(n);
-    L(ids);
-    set({ ...user, gems: gems - n * 30, ownedWeaponIds: [...bag, ...ids] });
   }
   const portrait = (
     <Art path={h.imageUrl}>
@@ -221,21 +209,36 @@ function App() {
           )}
         </>
       )}
-      {page >= 7 && <Pending page={page} open={open} />}
+      {page === 7 && <Workshop u={user} set={set} />}
+      {page === 8 && <Menu u={user} open={open} title={() => show("title")} />}
+      {page === 9 && <Chat />}
+      {page === 3 && (
+        <Gacha
+          u={user}
+          buy={(ids) => set((old) => purchase(old, ids))}
+          open={open}
+        />
+      )}
       {page === 1 && (
         <section>
           <b>
             {h.name}　{types[h.favoriteWeaponType as keyof typeof types]}{" "}
-            +20%　綜合值 {score(stats)}
+            +20%　綜合值 {fmt(score(stats))}
           </b>
           <div className="flex justify-around">
             {Object.values(stats).map((v, i) => (
               <small key={i}>
-                {["物攻", "魔攻", "物防", "魔防"][i]} {v}
+                {["物攻", "魔攻", "物防", "魔防"][i]} {fmt(v)}
               </small>
             ))}
           </div>
-          <button onClick={() => set({ ...user, deckWeaponIds: auto(bag) })}>
+          <button
+            onClick={() =>
+              set(
+                sync({ ...user, deckWeaponIds: auto(bag, user.weaponLevels) }),
+              )
+            }
+          >
             最強自動編組　◇　{deck.length}/20
           </button>
           <div className="grid grid-cols-5 gap-1 flex-1 min-h-0 deck">
@@ -298,72 +301,11 @@ function App() {
           begin={enter}
         />
       )}
-      {page === 4 && (
-        <section>
-          <h2>背包</h2>
-          <div className="grid grid-cols-4 gap-1 flex-1 min-h-0">
-            {weapons.map((w) => (
-              <div key={w.id}>
-                {card(
-                  w.id,
-                  () => open(1),
-                  false,
-                  false,
-                  deck.filter((v) => v === w.id).length +
-                    "/" +
-                    bag.filter((v) => v === w.id).length,
-                )}
-              </div>
-            ))}
-          </div>
-          <small>已裝備 / 持有 · 點擊進入編組</small>
-        </section>
-      )}
       {page === 5 && (
         <section>
           <h2>通關記錄</h2>
           {user.cleared.join(" · ") || "尚未通關"}
           <button onClick={() => open(2)}>前往物語</button>
-        </section>
-      )}
-      {page === 6 && (
-        <section>
-          <h2>旅人手札</h2>
-          {h.name} · {h.job}
-          <p>
-            Rank {user.rank}　EXP {user.exp}/1000
-          </p>
-          Gold {user.gold}
-          <p>今日掃除 {runs}/3</p>
-          <button onClick={() => show("title")}>返回封面</button>
-        </section>
-      )}
-      {page === 3 && (
-        <section className="justify-center">
-          <h2>永夜祈願</h2>
-          <small>SS 3% · S 15% · A 82%　十連必得 S 以上</small>
-          {loot.length ? (
-            <div key={gems} className="loot grid grid-cols-5 gap-1 h-[45%]">
-              {loot.map((id, i) => (
-                <div key={i}>{card(id, () => open(1))}</div>
-              ))}
-            </div>
-          ) : (
-            <div className="seal">
-              <Gem />
-            </div>
-          )}
-          {[1, 10].map((n) => (
-            <button
-              key={n}
-              className="red"
-              disabled={gems < n * 30}
-              onClick={() => pull(n)}
-            >
-              {n === 1 ? "單抽" : "十連抽"}　<Gem /> {n * 30}
-            </button>
-          ))}
-          <small>武器已收入背包，請至編組裝備</small>
         </section>
       )}
       <BrassNav page={page} open={open} />
