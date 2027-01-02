@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Art, Portrait } from "./art";
+import { CharacterImage } from "./art";
 import { heroes } from "./data/gameData";
 import { active } from "./jobs";
 import { Badge } from "./Jobs";
@@ -176,9 +176,7 @@ export function Chat({ u }: { u: Account }) {
             return (
               <div key={i} className="entry">
                 <div className="miniPortrait">
-                  <Art path={h.imageUrl}>
-                    <Portrait priest={!!p.hero} />
-                  </Art>
+                  <CharacterImage hero={h} />
                 </div>
                 <div>
                   <small>
