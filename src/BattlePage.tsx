@@ -1,3 +1,5 @@
+import { active } from "./jobs";
+import { Badge } from "./Jobs";
 import { type Account, victoryGold } from "./inventory";
 import { useEffect, useState } from "react";
 import { ChessPawn, Skull, Ghost } from "lucide-react";
@@ -139,6 +141,10 @@ export function BattlePage({
       <div className="speech">
         <div>{portrait}</div>
         <p>
+          <span className="battleTitle">
+            <Badge hero={f.hero} special={active(user) !== h.job} />
+            {active(user)}{" "}
+          </span>
           {
             [
               "翻開第一頁，小心墨裡的眼睛。",
@@ -174,7 +180,9 @@ export function BattlePage({
             </div>
           ))}
         </div>
-        <div className="lead">{portrait}</div>
+        <div className="lead" data-job={active(user)}>
+          {portrait}
+        </div>
         <div className="foe">
           {wave === 3 ? (
             <Skull />
