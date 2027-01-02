@@ -1,11 +1,14 @@
+import { CharacterSprite } from "../components/CharacterSprite";
 import { useEffect, useRef, useState } from "react";
 import { Ghost } from "lucide-react";
 type Point = { x: number; y: number };
 type Doll = Point & { id: number };
 export function CleaningGame({
+  hero,
   finish,
   leave,
 }: {
+  hero: { imageUrl: string; name: string };
   finish: (n: number) => void;
   leave: () => void;
 }) {
@@ -97,6 +100,13 @@ export function CleaningGame({
           T([]);
         }}
       >
+        <div className="cleanPlayer">
+          <CharacterSprite
+            variant="chibi"
+            characterId={hero.imageUrl}
+            name={hero.name}
+          />
+        </div>
         {dolls.map((d) => (
           <Ghost
             key={d.id}
