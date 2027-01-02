@@ -1,0 +1,456 @@
+main {
+  --parchment:
+    radial-gradient(ellipse at 40% 35%, #fff6d833, transparent 68%),
+    repeating-radial-gradient(
+      circle at 14% 63%,
+      #6539110e 0 0.6px,
+      transparent 0.8px 3px
+    ),
+    repeating-linear-gradient(114deg, #8c652812 0 1px, transparent 1px 5px),
+    linear-gradient(105deg, #ceaf7e, #e8d8b5 20%, #f8edcf 63%, #d6bb8c);
+  --vignette: inset 0 0 18px rgba(43, 30, 20, 0.35);
+  --edge: linear-gradient(
+    90deg,
+    #d4af6a 0 1px,
+    transparent 1px 3px,
+    #d4af6a 3px 4px,
+    transparent 4px
+  );
+  --rose: linear-gradient(
+    135deg,
+    transparent 33%,
+    #d4af6a 34% 47%,
+    #684322 48% 53%,
+    #d4af6a 54% 66%,
+    transparent 67%
+  );
+}
+main
+  :is(.paper, .folio, .speechPaper, .promos > button, .guildNotice, .entry p) {
+  background: var(--parchment);
+  box-shadow: var(--vignette);
+}
+main aside.folio {
+  box-shadow:
+    var(--vignette),
+    0 0 0 100vh #1b140edb;
+}
+:where(button, .folio, .entry p, .guildNotice) {
+  position: relative;
+}
+:where(
+  button:not(
+    .cover,
+    .cord,
+    .rail button,
+    .promos div button,
+    .mono button,
+    .stickerTray button
+  ),
+  .folio,
+  .entry p,
+  .guildNotice
+)::before,
+:where(
+  button:not(
+    .cover,
+    .cord,
+    .rail button,
+    .promos div button,
+    .mono button,
+    .stickerTray button
+  ),
+  .folio,
+  .entry p,
+  .guildNotice
+)::after {
+  content: "";
+  position: absolute;
+  inset: 2px 2px auto;
+  height: 11px;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    var(--rose) left top/8px 8px,
+    var(--rose) right top/8px 8px,
+    var(--edge) left top/10px 11px,
+    linear-gradient(
+        270deg,
+        #d4af6a 1px,
+        transparent 1px 3px,
+        #d4af6a 3px 4px,
+        transparent 4px
+      )
+      right top/10px 11px,
+    linear-gradient(
+        #d4af6a 1px,
+        transparent 1px 3px,
+        #d4af6a 3px 4px,
+        transparent 4px
+      )
+      left top/12px 8px,
+    linear-gradient(
+        #d4af6a 1px,
+        transparent 1px 3px,
+        #d4af6a 3px 4px,
+        transparent 4px
+      )
+      right top/12px 8px;
+  background-repeat: no-repeat;
+  opacity: 0.76;
+}
+:where(
+  button:not(
+    .cover,
+    .cord,
+    .rail button,
+    .promos div button,
+    .mono button,
+    .stickerTray button
+  ),
+  .folio,
+  .entry p,
+  .guildNotice
+)::after {
+  top: auto;
+  bottom: 2px;
+  transform: scaleY(-1);
+}
+main ::before,
+main ::after {
+  pointer-events: none;
+}
+main .card[data-grade] {
+  border: 3px ridge #b6a388;
+  box-shadow:
+    inset 0 0 0 1px #4b331e,
+    inset 0 0 9px #d4af6a55,
+    0 2px 2px #1b140e;
+}
+main .card[data-grade="S"],
+main .card[data-grade="SS"] {
+  --metal: #d4af6a;
+  --light: #fff2ba;
+  border-color: var(--metal);
+  background:
+    linear-gradient(
+        115deg,
+        transparent 33%,
+        color-mix(in srgb, var(--light) 18%, transparent),
+        transparent 65%
+      )
+      100% 0/330% 100%,
+    radial-gradient(
+      ellipse,
+      color-mix(in srgb, var(--tone) 23%, #2c1c17),
+      #1b140e
+    );
+  animation: gilt 5s ease-in-out infinite;
+}
+main .card[data-grade="SS"] {
+  --metal: #c8a2d2;
+  --light: #edc5ff;
+  box-shadow:
+    inset 0 0 0 1px #e8c77d,
+    inset 0 0 10px #ad79b378,
+    0 2px 2px #1b140e;
+}
+@keyframes gilt {
+  45%,
+  100% {
+    background-position:
+      0 0,
+      0 0;
+  }
+}
+.hand .card small {
+  z-index: 2;
+}
+.jobSeal {
+  vertical-align: middle;
+  display: inline-grid;
+  place-items: center;
+  margin: 0 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(#805931, #392319);
+  border: 2px ridge #d4af6a;
+  color: #f8deb0;
+}
+.jobSeal > svg {
+  width: 16px;
+  height: 16px;
+}
+.atrium button.change {
+  padding: 7px 10px;
+  min-height: 44px;
+}
+.jobCaption {
+  display: block;
+  font-size: 10px;
+}
+.choices {
+  overflow-y: auto;
+  min-height: 0;
+}
+.choices button {
+  display: block;
+  width: 100%;
+  margin: 6px auto;
+  padding: 6px 12px;
+}
+.choices p {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.choices span > svg {
+  width: 15px;
+}
+.choices button:disabled {
+  opacity: 0.82;
+}
+.choices button[aria-pressed="true"],
+.poolTabs button[aria-pressed="true"],
+.channelTabs button[aria-pressed="true"] {
+  background: linear-gradient(#886031, #5c331f);
+  border: 3px double #f3d397;
+  color: #fff5cd;
+}
+[data-job="處刑者"] > :is(img, svg) {
+  filter: sepia(0.4) hue-rotate(305deg) saturate(1.5)
+    drop-shadow(1px 4px 4px #4a1414);
+}
+[data-job="破戒僧"] > :is(img, svg) {
+  filter: sepia(0.75) saturate(1.3) drop-shadow(1px 4px 4px #6d4721);
+}
+.battleTitle {
+  font-size: 11px;
+  color: #d4af6a;
+  margin-right: 5px;
+}
+.battleTitle .jobSeal {
+  height: 18px;
+  width: 18px;
+}
+.battleTitle .jobSeal svg {
+  width: 13px;
+}
+.duel .speech p {
+  padding: 7px 7%;
+  line-height: 1.5;
+}
+.poolTabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  font-size: 12px;
+}
+.preview {
+  font-size: 13px;
+}
+.unlock {
+  background: linear-gradient(110deg, #855728, #ffe2a0, #bd8744, #f9d693);
+  color: #371b10;
+  border: 4px double #754621;
+  padding: 6px;
+  font-weight: bold;
+  animation: unseal 1s alternate 2;
+}
+@keyframes unseal {
+  50% {
+    filter: brightness(1.35);
+  }
+}
+.showcase {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+.showcase > *:not(.clock) {
+  flex-shrink: 0;
+}
+.showcase .feature {
+  height: clamp(78px, 16dvh, 180px);
+}
+main:has(.channels) {
+  height: min(100dvh, var(--chatHeight, 100dvh));
+}
+.channels,
+.conversation,
+.parchmentLog,
+.channelTabs {
+  display: flex;
+  min-height: 0;
+}
+.channels {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background:
+    repeating-linear-gradient(86deg, #4b352630 0 2px, transparent 3px 7px),
+    linear-gradient(130deg, #412f21, #1b140e);
+}
+.guildNotice {
+  flex: none;
+  color: #4a2917;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.conversation {
+  flex: 1;
+  gap: 5px;
+}
+.channelTabs {
+  flex-direction: column;
+  gap: 3px;
+}
+.channelTabs button {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.25em;
+  width: 42px;
+  flex: 1;
+  max-height: 110px;
+  min-height: 0;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+.parchmentLog {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 7px;
+  text-align: left;
+  align-items: start;
+  margin-block: 5px;
+}
+.entry p {
+  margin-top: 3px;
+  padding: 11px 14px;
+  color: #412414;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+.miniPortrait {
+  height: 52px;
+  background: linear-gradient(#60442e, #211a13);
+  border: 3px ridge #a88048;
+}
+.miniPortrait > * {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.entry .stamp {
+  width: 102px;
+}
+.stickerTray {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 41%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: #281b11;
+  padding: 4px;
+}
+.stickerTray button {
+  padding: 0;
+  min-height: 68px;
+}
+.stickerTray .stamp {
+  width: 100%;
+  height: 68px;
+}
+.channels form {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.channels form button {
+  width: 58px;
+  font-size: 13px;
+}
+.channels input {
+  flex: 1;
+  min-width: 0;
+  background: var(--parchment);
+  font-size: 16px;
+  color: #1b140e;
+  padding: 6px 10px;
+}
+.channels input::placeholder {
+  color: #674528;
+}
+@media (max-height: 520px) {
+  .channels {
+    gap: 3px;
+    padding: 3px;
+  }
+  .guildNotice {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+  .stickerTray {
+    max-height: 29%;
+  }
+  .channelTabs button {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 2px;
+  }
+  .entry small {
+    font-size: 10px;
+  }
+  .channelTabs {
+    overflow-y: auto;
+  }
+  .channelTabs button {
+    min-height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main .card[data-grade],
+  .unlock {
+    animation: none;
+  }
+}
+:is(
+  .brassNav button,
+  .hand button,
+  .channelTabs button,
+  .controls button,
+  .atrium .change
+)::before,
+:is(
+  .brassNav button,
+  .hand button,
+  .channelTabs button,
+  .controls button,
+  .atrium .change
+)::after {
+  background-size:
+    4px 4px,
+    4px 4px,
+    5px 6px,
+    5px 6px,
+    6px 5px,
+    6px 5px;
+  height: 6px;
+  opacity: 0.6;
+}
+.controls button:first-child::before,
+.controls button:first-child::after {
+  content: none;
+}
