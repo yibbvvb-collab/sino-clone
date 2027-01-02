@@ -1,3 +1,4 @@
+import { characterIdFromPath } from "./utils/characterAssets";
 import { useState } from "react";
 import { heroes, weapons, nightmares } from "./data/gameData";
 import { chapters, type Chapter } from "./story/storyData";
@@ -45,6 +46,12 @@ export function Menu({
             {panel === 3 ? (
               <>
                 <p>public/assets/</p>
+                {heroes.map((h) => (
+                  <p key={h.name}>
+                    chibi/chibi_{characterIdFromPath(h.imageUrl)}.png 或 .jpg　
+                    {h.name}
+                  </p>
+                ))}
                 {[...heroes, ...weapons, ...nightmares].map((v) => (
                   <p key={v.imageUrl}>
                     {v.imageUrl}　{v.name}
