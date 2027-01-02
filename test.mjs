@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 registerHooks({
   resolve(id, ctx, next) {
-    return next(id === "./data/gameData" ? id + ".ts" : id, ctx);
+    return next(
+      ["./data/gameData", "./inventory"].includes(id) ? id + ".ts" : id,
+      ctx,
+    );
   },
 });
 const { act, start, draw, auto, mult, buff, score } =
@@ -96,3 +99,45 @@ assert.ok(
   best.every((id, i) => !i || score(byId[id]) <= score(byId[best[i - 1]])),
 );
 console.log("Battle, deck and gacha passed");
+const { restore, upgrade, purchase, sell, scaled, sync } =
+  await import("./src/inventory.ts");
+const fresh = restore(initial),
+  sword = ids[0];
+assert.deepEqual(fresh.weaponStock, {});
+const won = purchase(fresh, [sword]);
+assert.equal(won.weaponStock[sword], 1);
+const cash = sell(won, { [sword]: 1 });
+assert.equal(cash.gold, 1000);
+assert.equal(sell(cash, { [sword]: 1 }), cash);
+const skilled = upgrade(cash, sword, 1);
+assert.equal(skilled.gold, 800);
+assert.equal(upgrade(skilled, sword, 1), skilled);
+assert.equal(scaled(sword, skilled.weaponLevels).basePower, 280 * 1.02);
+assert.equal(byId[sword].basePower, 280);
+const equipped = sync({ ...won, deckWeaponIds: won.ownedWeaponIds });
+assert.equal(sell(equipped, { [sword]: 1 }), equipped);
+const fight = start(ids, 0, pets, skilled.weaponLevels);
+assert.equal(
+  act({ ...fight, element: "none", hand: [sword] }, 0).boss,
+  3000 - Math.round((fight.stats.pAtk * 0.2 + 280 * 1.02) * 1.2),
+);
+assert.equal(auto([...ids, ...ids], { [ids[3]]: 50 })[0], ids[3]);
+const capped = { ...fresh, gold: 50000, weaponLevels: { [sword]: 50 } };
+assert.equal(upgrade(capped, sword, 50), capped);
+assert.equal(upgrade(fresh, sword, 1), fresh);
+const staff = ids[6],
+  cleric = start(ids, 1, pets, { [staff]: 50 });
+assert.equal(
+  act({ ...cleric, hp: 1, hand: [staff] }, 0).hp,
+  1 + Math.round((cleric.stats.mAtk * 0.15 + 260 * 1.98) * 1.2),
+);
+const oldBag = restore({
+  ...initial,
+  ownedWeaponIds: ids.concat(ids[0], ids[1], ids[3]),
+});
+assert.equal(
+  sell(oldBag, { [ids[0]]: 1, [ids[1]]: 1, [ids[3]]: 1 }).gold,
+  1400,
+);
+assert.equal(sell(oldBag, { [ids[0]]: 2 }), oldBag);
+console.log("Inventory and weapon scaling passed");
