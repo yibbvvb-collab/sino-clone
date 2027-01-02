@@ -22,6 +22,8 @@ export const proceeds = (items: Counts) =>
   Object.entries(items).reduce((n, [id, k]) => n + k * price(id), 0);
 export const defaults = {
   ...initial,
+  unlockedJobs: {} as Record<string, boolean>,
+  activeJobByCharacter: { 0: "base", 1: "base" } as Record<string, string>,
   rank: 1,
   exp: 0,
   ap: 100,
@@ -48,6 +50,11 @@ export function restore(saved: Partial<Account> | null) {
   return sync({
     ...defaults,
     ...saved,
+    unlockedJobs: { ...saved?.unlockedJobs },
+    activeJobByCharacter: {
+      ...defaults.activeJobByCharacter,
+      ...saved?.activeJobByCharacter,
+    },
     weaponLevels: { ...defaults.weaponLevels, ...saved?.weaponLevels },
   });
 }

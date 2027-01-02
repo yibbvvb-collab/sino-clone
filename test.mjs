@@ -141,3 +141,30 @@ assert.equal(
 );
 assert.equal(sell(oldBag, { [ids[0]]: 2 }), oldBag);
 console.log("Inventory and weapon scaling passed");
+const { mapPool, outcomes, acquire, active } = await import("./src/jobs.ts");
+assert.equal(
+  active(fresh),
+  initial.hero === 0 ? "Breaker 劍士" : "Cleric 牧師",
+);
+assert.deepEqual(fresh.unlockedJobs, {});
+const drops = [sword, ids[2], ids[3], staff];
+assert.equal(mapPool(drops, "B"), drops);
+assert.deepEqual(
+  mapPool(drops, "A", () => 0.7),
+  [staff, ids[2], ids[3], staff],
+);
+assert.deepEqual(acquire(fresh, [staff], "B").unlockedJobs, {});
+const unlocked = acquire(fresh, [sword], "A");
+assert.equal(unlocked.unlockedJobs.executioner, true);
+assert.equal(
+  active({ ...unlocked, activeJobByCharacter: { 0: "executioner" } }),
+  "處刑者",
+);
+assert.equal(outcomes([sword, sword], "A", {}).newJobs.length, 1);
+assert.equal(outcomes([sword], "A", unlocked.unlockedJobs).newJobs.length, 0);
+assert.equal(acquire(unlocked, [sword], "A").weaponStock[sword], 2);
+assert.equal(
+  acquire({ ...fresh, gems: 0 }, [staff], "A").unlockedJobs.apostate,
+  undefined,
+);
+console.log("Job pool checks passed");

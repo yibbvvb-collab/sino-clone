@@ -1,3 +1,6 @@
+import { jobs, mapPool, outcomes, type Pool } from "./jobs";
+import { Badge } from "./Jobs";
+import { heroes } from "./data/gameData";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen } from "lucide-react";
 import { byId } from "./data/gameData";
@@ -91,13 +94,16 @@ export function Gacha({
   open,
 }: {
   u: Account;
-  buy: (ids: string[]) => void;
+  buy: (ids: string[], pool: Pool) => void;
   open: (p: number) => void;
 }) {
   const [phase, P] = useState<Phase>("idle"),
     [pick, I] = useState(false),
     [ids, L] = useState<string[]>([]),
     [seen, S] = useState<number[]>([]);
+  const [pool, change] = useState<Pool>("A");
+  const [report, reportDraw] = useState<ReturnType<typeof outcomes>>();
+  const job = jobs[Number(pick)];
   const lock = useRef(false);
   const isDrawing = phase !== "idle" && phase !== "result";
   useEffect(() => {
@@ -112,21 +118,40 @@ export function Gacha({
   function roll(n: number) {
     if (lock.current || isDrawing || u.gems < 30 * n) return;
     lock.current = true;
-    const result = draw(n);
-    buy(result);
+    const result = mapPool(draw(n), pool);
+    reportDraw(outcomes(result, pool, u.unlockedJobs));
+    buy(result, pool);
     L(result);
     S([]);
     P("curtain");
   }
-  const w = scaled(pick ? "weapon_07" : "weapon_01", u.weaponLevels);
+  const w = scaled(job.weapon, u.weaponLevels);
   return (
     <section className="showcase">
       <Clock />
       {phase === "idle" ? (
         <>
-          <h2>永夜劇場</h2>
+          <div className="poolTabs">
+            <button aria-pressed={pool === "A"} onClick={() => change("A")}>
+              A · 職業解放 Pick Up 池
+            </button>
+            <button aria-pressed={pool === "B"} onClick={() => change("B")}>
+              B · 常駐裝備強化池
+            </button>
+          </div>
           <div className="folio pickup">
-            <b>PICK UP　·　常駐開放</b>
+            {pool === "A" ? (
+              <>
+                <b>職業解放機率 UP · SS 內各 50%</b>
+                <div className="preview">
+                  <Badge hero={job.hero} special />
+                  {heroes[job.hero].name} / {job.title}{" "}
+                  {u.unlockedJobs[job.id] ? "已解放" : ""}
+                </div>
+              </>
+            ) : (
+              <b>全武器常駐 · 提升裝備綜合值</b>
+            )}
             <div className="feature">
               <button onClick={() => I(!pick)}>‹</button>
               {card(w.id, () => I(!pick))}
@@ -201,6 +226,16 @@ export function Gacha({
               )}
               {phase === "result" && (
                 <>
+                  {report && report.newJobs.length > 0 && (
+                    <div className="unlock">
+                      JOB 解放！獲得新職業皮膚
+                      <br />
+                      {report.newJobs.join(" · ")}
+                    </div>
+                  )}
+                  {report && report.copies.length > 0 && (
+                    <small>SS 副本獲得 × {report.copies.length}</small>
+                  )}
                   <p>武器已收入背包，請至編組或強化販售</p>
                   <button
                     onClick={() => {
@@ -216,111 +251,6 @@ export function Gacha({
           )}
         </>
       )}
-    </section>
-  );
-}
-const stickers = ["了解！", "好睏…", "殺光他們！", "不愧是你！"];
-const tales = [
-  "鐘敲十三下，影子就能自由行走。",
-  "你的名字，怎麼寫在最後一頁？",
-  "把願望藏好，烏鴉會偷走它。",
-  "今晚是誰在替月亮上發條？",
-  "提線斷了，我們還能一起跳舞嗎？",
-];
-export function Chat() {
-  const [value, V] = useState(""),
-    [lines, L] = useState<string[]>(["絲絨：夜深了，說個故事給我們聽吧。"]);
-  const scroll = useRef<HTMLDivElement>(null),
-    timers = useRef(new Set<number>());
-  useEffect(() => {
-    const box = scroll.current;
-    if (box) box.scrollTop = box.scrollHeight;
-  }, [lines]);
-  useEffect(() => {
-    const pending = timers.current,
-      view = window.visualViewport;
-    const resize = () =>
-      document.documentElement.style.setProperty(
-        "--chatHeight",
-        (view?.height ?? innerHeight) + "px",
-      );
-    resize();
-    const observer = new ResizeObserver(() => {
-      const box = scroll.current;
-      if (box) box.scrollTop = box.scrollHeight;
-    });
-    if (scroll.current) observer.observe(scroll.current);
-    view?.addEventListener("resize", resize);
-    return () => {
-      observer.disconnect();
-      view?.removeEventListener("resize", resize);
-      document.documentElement.style.removeProperty("--chatHeight");
-      pending.forEach((t) => clearTimeout(t));
-      pending.clear();
-    };
-  }, []);
-  function send(msg: string) {
-    if (!msg.trim()) return;
-    const add = (text: string) => L((lines) => [...lines, text].slice(-100));
-    add("我：" + msg.trim());
-    const timer = window.setTimeout(() => {
-      timers.current.delete(timer);
-      add(
-        (Math.random() < 0.5 ? "絲絨" : "木偶師") +
-          "：" +
-          tales[Math.floor(Math.random() * tales.length)],
-      );
-    }, 650);
-    timers.current.add(timer);
-  }
-  return (
-    <section className="puppetChat">
-      <Marionettes />
-      <div ref={scroll} className="messages" role="log">
-        {lines.map((text, i) => (
-          <p key={i} className="speechPaper">
-            {text}
-          </p>
-        ))}
-      </div>
-      <div className="stamps">
-        {stickers.map((t) => (
-          <button key={t} aria-label={t} onClick={() => send(t)}>
-            <svg viewBox="0 0 100 48">
-              <path
-                d="M2 24 10 4H90L98 24 90 44H10Z"
-                stroke="#d4af6a"
-                strokeWidth="2"
-                fill="#472d1a"
-              />
-              <text
-                fill="#e8d8b5"
-                x="50"
-                y="30"
-                textAnchor="middle"
-                fontSize="15"
-              >
-                {t}
-              </text>
-            </svg>
-          </button>
-        ))}
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(value);
-          V("");
-        }}
-      >
-        <input
-          maxLength={200}
-          placeholder="寫給人偶的話…"
-          value={value}
-          onChange={(e) => V(e.target.value)}
-        />
-        <button disabled={!value.trim()}>送出</button>
-      </form>
     </section>
   );
 }

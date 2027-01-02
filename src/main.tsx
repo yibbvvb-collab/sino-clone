@@ -14,14 +14,18 @@ import { BattlePage } from "./BattlePage";
 import type { Chapter } from "./story/storyData";
 import "./style.css";
 import "./sinoalice.css";
-import { restore, sync, fmt, purchase, victoryGold } from "./inventory";
+import { restore, sync, fmt, victoryGold } from "./inventory";
 import { Workshop } from "./Workshop";
-import { Gacha, Chat } from "./Theatre";
+import { Gacha } from "./Theatre";
 import { Menu } from "./Menu";
 import "./phase.css";
 function today() {
   return new Date().toLocaleDateString("sv-SE");
 }
+import { Chat } from "./Chat";
+import { Selector } from "./Jobs";
+import { acquire } from "./jobs";
+import "./gothic.css";
 const save = "ashen-v2";
 function App() {
   const [user, set] = useState(() =>
@@ -45,6 +49,7 @@ function App() {
   } = user;
   const h = heroes[hero],
     stats = totals(deck, hero, user.weaponLevels);
+  const [choosing, chooseJob] = useState(false);
   const [gifts, claim] = useState(20);
   const [page, go] = useState(0),
     [slot, S] = useState(-1),
@@ -54,6 +59,7 @@ function App() {
     [ask, A] = useState(false),
     [round, R] = useState(0);
   function open(i: number) {
+    chooseJob(false);
     go(i);
     S(-1);
 
@@ -188,7 +194,7 @@ function App() {
             u={user}
             portrait={portrait}
             sweep={() => A(true)}
-            switchHero={() => set({ ...user, hero: 1 - hero })}
+            switchHero={() => chooseJob(true)}
             story={(m) => {
               open(2);
               choose(m);
@@ -197,6 +203,23 @@ function App() {
             gifts={gifts}
             claim={() => claim((n) => Math.max(0, n - 1))}
           />
+          {choosing && (
+            <Selector
+              u={user}
+              close={() => chooseJob(false)}
+              select={(i, id) => {
+                set({
+                  ...user,
+                  hero: i,
+                  activeJobByCharacter: {
+                    ...user.activeJobByCharacter,
+                    [i]: id,
+                  },
+                });
+                chooseJob(false);
+              }}
+            />
+          )}
           {ask && (
             <aside className="justify-center">
               <h2>開始淨化？</h2>滑動斬擊人偶 · 20 秒
@@ -211,11 +234,11 @@ function App() {
       )}
       {page === 7 && <Workshop u={user} set={set} />}
       {page === 8 && <Menu u={user} open={open} title={() => show("title")} />}
-      {page === 9 && <Chat />}
+      {page === 9 && <Chat u={user} />}
       {page === 3 && (
         <Gacha
           u={user}
-          buy={(ids) => set((old) => purchase(old, ids))}
+          buy={(ids, pool) => set((old) => acquire(old, ids, pool))}
           open={open}
         />
       )}

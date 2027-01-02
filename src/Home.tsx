@@ -1,3 +1,6 @@
+import { active } from "./jobs";
+import { Badge } from "./Jobs";
+import type { Account } from "./inventory";
 import { useState, type ReactNode } from "react";
 import "./home.css";
 
@@ -272,7 +275,7 @@ export function Home({
   gifts,
   claim,
 }: {
-  u: Wallet;
+  u: Account;
   portrait: ReactNode;
   switchHero: () => void;
   sweep: () => void;
@@ -285,10 +288,19 @@ export function Home({
   return (
     <section className="atrium">
       <Room />
-      <div className="figure">{portrait}</div>
+      <div className="figure" data-job={active(u)}>
+        {portrait}
+      </div>
       <Status u={u} />
       <button className="change" onClick={switchHero}>
-        切換角色
+        切換角色/職業
+        <span className="jobCaption">
+          <Badge
+            hero={u.hero}
+            special={active(u) === "處刑者" || active(u) === "破戒僧"}
+          />
+          {active(u)}
+        </span>
       </button>
       <div className="rail">
         <button onClick={sweep}>
