@@ -1,3 +1,4 @@
+import { scaled, type Counts } from "./inventory";
 import {
   byId,
   heroes,
@@ -7,13 +8,17 @@ import {
 } from "./data/gameData";
 type Stats = { pAtk: number; mAtk: number; pDef: number; mDef: number };
 export const score = (s: Stats) => s.pAtk + s.mAtk + s.pDef + s.mDef;
-export const auto = (ids: string[]) =>
-  [...ids].sort((a, b) => score(byId[b]) - score(byId[a])).slice(0, 20);
-export function totals(ids: string[], hero: number) {
+export const auto = (ids: string[], levels: Counts = {}) =>
+  [...ids]
+    .sort((a, b) => score(scaled(b, levels)) - score(scaled(a, levels)))
+    .slice(0, 20);
+export function totals(ids: string[], hero: number, levels: Counts = {}) {
   const { pAtk, mAtk, pDef, mDef } = heroes[hero];
   const s = { pAtk, mAtk, pDef, mDef };
-  for (const id of ids)
-    for (const k of Object.keys(s) as (keyof Stats)[]) s[k] += byId[id][k];
+  for (const id of ids) {
+    const w = scaled(id, levels);
+    for (const k of Object.keys(s) as (keyof Stats)[]) s[k] += w[k];
+  }
   return s;
 }
 export function draw(count: number, rng = Math.random) {
@@ -46,8 +51,13 @@ type Popup = {
   at: number;
   id: number;
 };
-export function start(deck: string[], hero: number, pets: string[]) {
-  const ws = deck.map((id) => byId[id]),
+export function start(
+  deck: string[],
+  hero: number,
+  pets: string[],
+  levels: Counts = {},
+) {
+  const ws = deck.map((id) => scaled(id, levels)),
     damage = ws.filter((w) => w.skillType === "damage");
   const avg = damage.length
     ? damage.reduce((v, w) => v + w.basePower, 0) / damage.length
@@ -66,7 +76,8 @@ export function start(deck: string[], hero: number, pets: string[]) {
     avg,
     ai,
     element,
-    stats: totals(deck, hero),
+    levels,
+    stats: totals(deck, hero, levels),
     ...deal(deck),
     hp: 1000,
     boss: 3000,
@@ -166,7 +177,8 @@ export function act(old: Fight, key: number | string) {
     s.sp -= n.spCost;
     s.cast = n.cast * 10;
   } else {
-    const w = byId[s.hand[key]];
+    if (!s.hand[key]) return old;
+    const w = scaled(s.hand[key], s.levels);
     if (!w || s.reload || s.sp < w.spCost) return old;
     s.sp -= w.spCost;
     const fav = w.type === heroes[s.hero].favoriteWeaponType ? 1.2 : 1;
