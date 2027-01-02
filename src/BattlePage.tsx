@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ChessPawn, Skull, Ghost } from "lucide-react";
 import { act, start, buff, labels } from "./battle";
 import { byId, elements, heroes, nightmares } from "./data/gameData";
-import { Art, Portrait } from "./art";
+import { Art, CharacterImage } from "./art";
 import { Library } from "./title/TitleScreen";
 import type { Chapter } from "./story/storyData";
 import { card, bar } from "./cards";
@@ -123,11 +123,7 @@ export function BattlePage({
   useEffect(() => {
     if (f.shake) navigator.vibrate?.(24);
   }, [f.shake]);
-  const portrait = (
-    <Art path={h.imageUrl}>
-      <Portrait priest={!!f.hero} />
-    </Art>
-  );
+  const portrait = <CharacterImage hero={h} />;
   return (
     <section className="duel">
       <div className="flex justify-between">
