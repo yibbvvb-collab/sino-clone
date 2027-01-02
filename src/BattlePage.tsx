@@ -1,13 +1,19 @@
+import { type Account, victoryGold } from "./inventory";
 import { useEffect, useState } from "react";
 import { ChessPawn, Skull, Ghost } from "lucide-react";
 import { act, start, buff, labels } from "./battle";
-import { byId, elements, heroes, nightmares, initial } from "./data/gameData";
+import { byId, elements, heroes, nightmares } from "./data/gameData";
 import { Art, Portrait } from "./art";
 import { Library } from "./title/TitleScreen";
 import type { Chapter } from "./story/storyData";
 import { card, bar } from "./cards";
-function begin(u: typeof initial, c: Chapter) {
-  const f = start(u.deckWeaponIds, u.hero, u.equippedNightmareIds);
+function begin(u: Account, c: Chapter) {
+  const f = start(
+    u.deckWeaponIds,
+    u.hero,
+    u.equippedNightmareIds,
+    u.weaponLevels,
+  );
   const max = Math.round(f.boss * c.ratio);
   return {
     f: { ...f, boss: max },
@@ -33,7 +39,7 @@ function advance(s: State, key: string | number) {
     if (fill.length + pool.length < 5) {
       const unused = [...deck];
       for (const id of [...fill, ...pool]) unused.splice(unused.indexOf(id), 1);
-      const more = start(unused, hero, pets);
+      const more = start(unused, hero, pets, s.f.levels);
       pool.push(...more.hand, ...more.pile);
     }
     return {
@@ -91,7 +97,7 @@ export function BattlePage({
   finish,
   bonus: entryBonus,
 }: {
-  user: typeof initial;
+  user: Account;
   level: Chapter;
   leave: () => void;
   retry: () => void;
@@ -251,6 +257,7 @@ export function BattlePage({
         <aside className="justify-center">
           <h1>{f.hp ? "勝利" : "戰敗"}</h1>魔晶石 +
           {f.reward + (f.hp ? bonus : 0)}
+          {f.hp > 0 && <p>Gold +{victoryGold}</p>}
           <button onClick={retry}>再戰</button>
           <button onClick={leave}>返回主頁</button>
         </aside>

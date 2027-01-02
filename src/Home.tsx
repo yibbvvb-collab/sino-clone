@@ -75,30 +75,6 @@ export function BrassNav({
     </nav>
   );
 }
-export function Pending({
-  page,
-  open,
-}: {
-  page: number;
-  open: (p: number) => void;
-}) {
-  const i = routes.indexOf(page);
-  return (
-    <section className="pending">
-      <div>
-        <Emblem index={i} />
-        <h2>{tabs[i]}</h2>古書庫整理中
-      </div>
-      {page === 8 &&
-        ["背包", "通關記錄", "旅人手札"].map((t, j) => (
-          <button key={t} onClick={() => open(j + 4)}>
-            {t}
-          </button>
-        ))}
-      <button onClick={() => open(0)}>返回主頁</button>
-    </section>
-  );
-}
 function Room() {
   return (
     <svg
