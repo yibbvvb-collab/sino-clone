@@ -47,6 +47,7 @@ export function card(
   return (
     <button
       aria-label={w.name + " " + types[w.type] + " SP " + w.spCost}
+      data-grade={w.rarity}
       className={"card " + w.element}
       disabled={disabled}
       onClick={click}
