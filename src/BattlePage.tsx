@@ -1,11 +1,12 @@
+import { CharacterSprite } from "./components/CharacterSprite";
 import { active } from "./jobs";
 import { Badge } from "./Jobs";
 import { type Account, victoryGold } from "./inventory";
 import { useEffect, useState } from "react";
-import { ChessPawn, Skull, Ghost } from "lucide-react";
+import { Skull, Ghost } from "lucide-react";
 import { act, start, buff, labels } from "./battle";
 import { byId, elements, heroes, nightmares } from "./data/gameData";
-import { Art, CharacterImage } from "./art";
+import { Art } from "./art";
 import { Library } from "./title/TitleScreen";
 import type { Chapter } from "./story/storyData";
 import { card, bar } from "./cards";
@@ -123,7 +124,13 @@ export function BattlePage({
   useEffect(() => {
     if (f.shake) navigator.vibrate?.(24);
   }, [f.shake]);
-  const portrait = <CharacterImage hero={h} />;
+  const portrait = (
+    <CharacterSprite
+      variant="portrait"
+      characterId={h.imageUrl}
+      name={h.name}
+    />
+  );
   return (
     <section className="duel">
       <div className="flex justify-between">
@@ -171,13 +178,17 @@ export function BattlePage({
               }
             >
               CPU
-              <ChessPawn />
+              <Badge hero={i % 2} special={i >= 2} />
               {bar(1, 1, "#867947")}
             </div>
           ))}
         </div>
         <div className="lead" data-job={active(user)}>
-          {portrait}
+          <CharacterSprite
+            variant="chibi"
+            characterId={h.imageUrl}
+            name={h.name}
+          />
         </div>
         <div className="foe">
           {wave === 3 ? (
