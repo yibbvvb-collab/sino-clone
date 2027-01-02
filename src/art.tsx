@@ -1,17 +1,76 @@
-declare const __artFiles__: string[];
-const files = new Set(__artFiles__);
-import { useState, type ReactNode } from "react";
-export function Art({ path, children }: { path: string; children: ReactNode }) {
-  const [failed, set] = useState("");
-  return !files.has(path) || failed === path ? (
-    children
-  ) : (
+import { useEffect, useState, type ReactNode } from "react";
+const base = import.meta.env.BASE_URL;
+const formats = ["png", "jpg", "jpeg", "webp"];
+type Index = Map<string, string>;
+let pending: Promise<Index | null> | undefined;
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) pending = undefined;
+});
+
+// Keep the asset list independent of cached application bundles.
+function index() {
+  return (pending ??= fetch(base + "artwork.json", { cache: "no-store" })
+    .then(async (response) => {
+      if (!response.ok) throw new Error("Artwork index unavailable");
+      const files: Record<string, string> = await response.json();
+      const result: Index = new Map();
+      for (const [file, hash] of Object.entries(files)) {
+        const url =
+          base +
+          "assets/" +
+          file.split("/").map(encodeURIComponent).join("/") +
+          "?v=" +
+          encodeURIComponent(hash);
+        result.set(file.toLowerCase(), url);
+      }
+      return result;
+    })
+    .catch(() => {
+      pending = undefined;
+      return null;
+    }));
+}
+function candidates(path: string, files: Index | null) {
+  const stem = path.replace(/\.(png|jpe?g|webp)$/i, "");
+  return formats.flatMap((ext) => {
+    const file = stem + "." + ext;
+    if (!files) return [base + "assets/" + file];
+    const url = files.get(file.toLowerCase());
+    return url ? [url] : [];
+  });
+}
+type ArtProps = { path: string; children: ReactNode };
+export function Art(props: ArtProps) {
+  return <Artwork key={props.path} {...props} />;
+}
+function Artwork({ path, children }: ArtProps) {
+  const [urls, set] = useState<string[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    function refresh() {
+      index().then((files) => {
+        if (mounted) set(candidates(path, files));
+      });
+    }
+    refresh();
+    window.addEventListener("online", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      mounted = false;
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [path]);
+  const src = urls[0];
+  return src ? (
     <img
-      key={path}
+      key={src}
       alt=""
-      src={import.meta.env.BASE_URL + "assets/" + path}
-      onError={() => set(path)}
+      src={src}
+      onError={() => set((list) => (list[0] === src ? list.slice(1) : list))}
     />
+  ) : (
+    children
   );
 }
 export function Portrait({ priest }: { priest: boolean }) {
