@@ -1,3 +1,4 @@
+import { CharacterSprite } from "./components/CharacterSprite";
 import { LockKeyhole, Sword, Scale, Feather, Axe } from "lucide-react";
 import { jobs } from "./jobs";
 import { heroes, byId } from "./data/gameData";
@@ -34,6 +35,13 @@ export function Selector({
             locked = !u.unlockedJobs[j.id];
           return (
             <div key={j.id}>
+              <span className="spriteSample">
+                <CharacterSprite
+                  variant="portrait"
+                  characterId={h.imageUrl}
+                  name={h.name}
+                />
+              </span>
               <b>{h.name}</b>
               <button
                 aria-pressed={
