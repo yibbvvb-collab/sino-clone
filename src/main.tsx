@@ -4,7 +4,7 @@ import { Gem } from "lucide-react";
 import { BrassNav, Home } from "./Home";
 import { heroes, weapons, nightmares, types } from "./data/gameData";
 import { auto, totals, score } from "./battle";
-import { Art, Portrait } from "./art";
+import { CharacterImage } from "./art";
 import { card, petIcon, bar } from "./cards";
 import { TitleScreen } from "./title/TitleScreen";
 import { StoryPage } from "./story/StoryPage";
@@ -155,11 +155,7 @@ function App() {
     set(sync({ ...user, deckWeaponIds: a }));
     S(-1);
   }
-  const portrait = (
-    <Art path={h.imageUrl}>
-      <Portrait priest={!!hero} />
-    </Art>
-  );
+  const portrait = <CharacterImage hero={h} />;
   return (
     <main>
       {page !== 0 && (
