@@ -4,7 +4,7 @@ import { Gem } from "lucide-react";
 import { BrassNav, Home } from "./Home";
 import { heroes, weapons, nightmares, types } from "./data/gameData";
 import { auto, totals, score } from "./battle";
-import { CharacterImage } from "./art";
+import { CharacterSprite } from "./components/CharacterSprite";
 import { card, petIcon, bar } from "./cards";
 import { TitleScreen } from "./title/TitleScreen";
 import { StoryPage } from "./story/StoryPage";
@@ -112,7 +112,7 @@ function App() {
   if (scene === "clean")
     return (
       <main>
-        <CleaningGame finish={pay} leave={() => open(0)} />
+        <CleaningGame hero={h} finish={pay} leave={() => open(0)} />
       </main>
     );
   if (level && scene === "mono")
@@ -155,7 +155,13 @@ function App() {
     set(sync({ ...user, deckWeaponIds: a }));
     S(-1);
   }
-  const portrait = <CharacterImage hero={h} />;
+  const portrait = (
+    <CharacterSprite
+      variant="portrait"
+      characterId={h.imageUrl}
+      name={h.name}
+    />
+  );
   return (
     <main>
       {page !== 0 && (
